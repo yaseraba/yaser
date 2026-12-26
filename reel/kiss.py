@@ -69,6 +69,8 @@ def person(c, kind, ox, oy, z, rot, f, eye="closed", smile=False):
     if eye=="open":
         d.polygon(S([(-15,-42),(-19,-47),(-28,-45),(-31,-40),(-22,-37)]),fill=CRM); d.polygon(S([(-17,-46),(-23,-46),(-24,-39),(-18,-39)]),fill=TEA if g else BRN)
         d.line(S([(-14,-43),(-20,-48),(-30,-45),(-33,-41)]),fill=K,width=w); 
+    elif eye=="half":                                   # unimpressed, lids half down
+        d.polygon(S([(-15,-41),(-31,-41),(-22,-36)]),fill=CRM); d.polygon(S([(-17,-41),(-24,-41),(-23,-38),(-18,-38)]),fill=TEA if g else BRN); d.line(S([(-13,-42),(-33,-42)]),fill=K,width=w+1)
     else:
         d.line(S([(-14,-41),(-18,-38),(-26,-37),(-32,-40)]),fill=K,width=w)
         if g:
