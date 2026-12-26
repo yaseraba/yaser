@@ -32,6 +32,9 @@ for t in [1.5,3,4,5,6.5,7.5,8.5]: t*=Z; add(t-.12,noi(.12,2)*np.linspace(0,1,int
 for c in (1.5,4.0,7.5):
     for k in range(5): sweep(c*Z+k*.02,rng.uniform(300,2500),rng.uniform(200,3000),.02,.08)
 def down(s,g,d): tt=T(d); add(s*Z,pulse(620*np.exp(-3.4*tt/d)*(1+.03*np.sin(2*np.pi*9*tt)),d,.4)*np.minimum(1,(d-tt)/.1),g)
+sweep(.5*Z,180,1250,.13,.2); add(.5*Z,noi(.05,3)*env(.05,.001,50),.25); kick(.5*Z,.3)   # shot 1: the heart pops out ...
+for k in range(6): note(.5*Z+.08+k*.05,(84,88,91,96,93,100)[k],.3,.065,.5,(-.5,.5)[k%2],8)
+for k in range(2): d=.5; tt=T(d); add((1.14+k*.2)*Z-.1,noi(d,9)*np.sin(np.pi*tt/d)**2*(.6+.4*np.sin(2*np.pi*(26-8*k)*tt)),.05)  # ... then gentle snoring
 add(1.0*Z,noi(.03,3)*env(.03,.001,80),.4); down(1.0,.15,.8)                     # shot 1: click, power-down, heart cracks
 for k in range(3): add(1.02*Z+k*.05,noi(.05,5)*env(.05,.001,50),.14)
 for i in range(8): sweep((1.5+i*.09+.1)*Z,260+i*30,620+i*60,.09,.09,.5,10)       # shot 2: dopamine hops in
@@ -45,5 +48,6 @@ add(5.6*Z,noi(.12,1)*env(.12,.001,16),.09)
 d=.6; tt=T(d); add(6.5*Z,noi(d,5)*(.35+.65*(np.sin(2*np.pi*21*tt)>0))*.8,.14); kick(6.8*Z,.55); add(6.8*Z,noi(.2,6)*env(.2,.001,16),.24)   # shot 6: shutter
 for k in range(8): add((6.9+k*.075)*Z,noi(.012,2)*env(.012,.001,200,.003),.13,(-.4,.4)[k%2])
 for s,m in ((7.75,76),(8.0,83)): note(s*Z,m,.3,.12,.5,0,8); note(s*Z+.07,m+1,.3,.08,.5,0,8)                                     # shot 7: question marks
-for k in range(9): note((8.55+k*.14)*Z,72+(0,2,4,7,9,12,14,16,19)[k],.1,.045,.5,(-.5,.5)[k%2],18)                                # shot 8: progress bar
+for k in range(8): note((8.55+k*.14)*Z,72+(0,2,4,7,9,12,14,16,19)[k],.1,.045,.5,(-.5,.5)[k%2],18)                                # shot 8: progress bar
+for k,m in enumerate((84,88,91,96)): note(9.75*Z+k*.05,m,.4,.07,.5,(-.4,.4)[k%2],5)   # reset complete, lights back on
 finish(sys.argv[1])

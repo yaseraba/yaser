@@ -50,17 +50,67 @@ def split_heart(c,cx,cy,r,u):
         c.put(heart_mask(x,y,r+2)&((XX-x)*sg>zig*sg-2),K); c.put(heart_mask(x,y,r)&side,ramp(.6-((XX-x)+(YY-y))/(r*3.4),[NVY,IND,BLU,LAV]))
 
 # ---------- shots (t = story time) ----------
+def sleeper(c,cx,cy,kind,f,eye="open",mouth="smile",rot=0,look=0):
+    """Head and clothed shoulders seen from above, resting on a pillow."""
+    g=kind=="g"; co,si=math.cos(rot),math.sin(rot); P=lambda x,y:(cx+x*co-y*si,cy+x*si+y*co); S=lambda l:[P(*p) for p in l]
+    dx,dy=XX-cx,YY-cy; lx,ly=dx*co+dy*si,-dx*si+dy*co; skin=[MAG,ROS,PNK,PNK,CRM] if g else [PLM,MAG,ROS,PNK,PNK]; hc=[K,BRN,BRN,OCH] if g else [K,NVY,NVY,IND]
+    hair=lambda m:(c.put(m,ramp(noise(lx*.9+ly*.25,ly*.14,4,22)*.8+.12-(ly+60)/500,hc)),c.put(edge(m),K))
+    if g: hair(mask_poly(smooth(S([(0,-66),(-36,-56),(-50,-20),(-58,20),(-62,58),(-44,74),(-30,50),(30,50),(40,74),(56,60),(52,16),(48,-22),(34,-56)]),5)))
+    m=mask_poly(smooth([(cx-22,cy+42),(cx-52,cy+58),(cx-60,cy+130),(cx+60,cy+130),(cx+52,cy+58),(cx+22,cy+42)])); c.put(m,ramp(.75+(XX-cx)/220-(YY-cy-50)/200+(noise(dx,dy,8,5)-.5)*.3,[MAG,ORG,GLD,GLD] if g else [NVY,TEA,GRN,GRN])); c.put(edge(m),K)
+    m=mask_poly(smooth([(cx-13,cy+30),(cx-15,cy+52),(cx,cy+62),(cx+15,cy+52),(cx+13,cy+30)])); c.put(m,ramp(.4+(XX-cx)/70,skin)); c.put(edge(m),K)
+    if not g:
+        for sd in (-1,1): m=mask_poly(smooth(S([(sd*34,-10),(sd*43,-13),(sd*45,2),(sd*38,12),(sd*33,8)]))); c.put(m,ramp(np.full((H,W),.6),skin)); c.put(edge(m),K)
+    m=mask_poly(smooth(S([(-36,-26),(-35,6),(-27,30),(-10,46),(10,46),(27,30),(35,6),(36,-26),(24,-54),(0,-60),(-24,-54)]),5)); c.put(m,ramp(.72+lx/120-np.clip(ly-20,0,40)/110+(noise(lx,ly,10,4)-.5)*.14,skin))
+    if not g: c.put(m&(ly>20)&(((np.floor(lx)+2*np.floor(ly))%4)==0)&(noise(lx+99,ly+99,4,8)>.3),MAG)
+    for sd in (-1,1): r=np.hypot((lx-sd*22)/10,(ly-14)/6); c.put(m&(r<1)&((1-r)*1.3>BAY),ROS if g else ORG)
+    c.put(edge(m),K); d=c.d
+    for sd in (-1,1):
+        ex=sd*15
+        if eye=="open":
+            x,y=P(ex,-2); d.ellipse((x-8,y-8,x+8,y+7),fill=CRM,outline=K); d.ellipse((x-4+look,y-5,x+4+look,y+4),fill=TEA if g else BRN,outline=K); d.point((x-1+look,y-3),fill=CRM); d.line(S([(ex-9,-5),(ex-4,-10),(ex+4,-10),(ex+9,-5)]),fill=K,width=2)
+        else:
+            d.line(S([(ex-8,-1),(ex-3,3),(ex+3,3),(ex+8,-1)]),fill=K,width=2)
+            if g: d.line(S([(ex+sd*8,-1),(ex+sd*11,2)]),fill=K,width=2)
+        d.line(S([(ex-9,-17),(ex,-20),(ex+9,-17)]),fill=BRN if g else K,width=2 if g else 4)
+    d.line(S([(1,0),(4,12),(-2,14)]),fill=MAG,width=2)
+    if g: d.polygon(S([(-8,26),(-3,23),(0,25),(3,23),(8,26),(3,31),(-3,31)]),fill=ORG)
+    if mouth=="smile": d.line(S([(-9,25),(-5,28),(5,28),(9,25)]),fill=BRN if g else K,width=2)
+    else: d.ellipse((*P(-3,25),*(q+4 for q in P(2,28))),fill=PLM,outline=K)
+    if g: hair(mask_poly(smooth(S([(2,-46),(-14,-38),(-30,-16),(-38,14),(-46,16),(-46,-24),(-30,-58),(0,-70),(30,-58),(46,-24),(46,16),(38,14),(30,-18),(18,-38)]),5)))
+    else: hair(mask_poly(S([(-38,-8),(-43,-32),(-38,-54),(-20,-68),(4,-73),(28,-66),(42,-48),(43,-28),(38,-8),(33,-28),(20,-40),(6,-34),(-8,-44),(-20,-33),(-31,-32)])))
+def bed(c,f,t,eye,mouth,look=0,close=0):
+    """Top view of a double bed; everything below the shoulders stays under a thick quilt."""
+    g=np.hypot(XX-250,YY-66)/230; c.a=ramp(.95-g+(noise(XX,YY,24,3)-.5)*.12,[K,NVY,PLM,MAG,ORG]); wood=((XX//30)%2*7+YY)%60<1; c.a[wood|(XX%30<1)]=NVY; c._im()
+    solid(c,(XX>5)&(XX<265)&(YY>98)&(YY<470),[LAV,CRM,CRM],"x",grain=.1); solid(c,(XX>1)&(XX<269)&(YY>84)&(YY<106),[BRN,OCH,OCH],"y",True)
+    d=c.d; rbox(d,226,28,268,80,K,6); rbox(d,228,30,266,78,OCH,5); d.ellipse((232,34,262,64),fill=GLD,outline=K,width=2); d.ellipse((239,41,255,57),fill=CRM)
+    rbox(d,6,34,46,78,K,6); rbox(d,8,36,44,76,OCH,5); rbox(d,15,42,31,68,K,3); rbox(d,17,44,29,66,BLU,2)
+    for x in (72,198):
+        m=mask_poly(smooth([(x-56,118),(x,110),(x+56,118),(x+61,175),(x+55,238),(x,244),(x-55,238),(x-61,175)],6)); c.put(m,ramp(.95-np.hypot((XX-x+14)/92,(YY-168)/100)*.6+(noise(XX,YY,15,4)-.5)*.3,[BLU,LAV,CRM,CRM])); c.put(edge(m),K)
+    sleeper(c,76+close,186,"g",f,eye,mouth,.10,look); sleeper(c,196-close,184,"b",f,eye,mouth,-.10,-look)
+    br=(0,1,2,2,1,0,0,0)[f//2%8]; s=258-br+5*np.sin(XX/43+.4)-9*np.exp(-((XX-76)/42)**2)-9*np.exp(-((XX-196)/42)**2); s=s+13; m=YY>s
+    u=(XX+(YY-s))/30; v=(XX-(YY-s))/30; seam=(np.abs(u%1-.5)>.47)|(np.abs(v%1-.5)>.47); puff=np.hypot(u%1-.5,v%1-.5); fold=noise(XX,YY*.35,34,9)
+    c.put(m,ramp(.86-puff*.75-(YY-260)/520+(fold-.5)*.55,[PLM,MAG,ROS,ROS,PNK])); c.put(m&seam,PLM); c.put(m&(puff<.09),GLD)
+    c.put(m&(YY<s+18),ramp(.9-(YY-s)/34+(noise(XX,YY,9,2)-.5)*.2,[LAV,CRM,CRM])); c.put((np.abs(YY-s)<1.2)|(np.abs(YY-s-18)<1),K)
 def r1(c,t,f):
-    tq=f/8/SLOW; off=tq>=1; outside(c,f)
+    tq=f/8/SLOW; off=tq>=1; sleep=tq>=.9
+    bed(c,f,t,"closed" if sleep else "open","o" if off and f%16<8 else "smile",4,3*ease(t/.5))
     if off: dim(c)
-    if not off: floaters(c,f,9,9,330)
-    g=13-4*ease(tq/.9)+(12*ease((tq-1)/.2) if off else 0); sw=.02*math.sin(f*.8)
-    person(c,"b",135+g*1.2,217,1.2,-.10+sw,f,"half" if off else "open",not off); person(c,"g",135-g*1.2,218,1.2,-.10+sw,f,"open",not off)
+    if t>=.5:                                           # a heart jumps out from under the quilt
+        u=t-.5; pop=ease(u/.1); r=30*pop+(5*math.sin(u*34)*math.exp(-u*9)); y=262-150*ease(u/.3)
+        if not off: heart(c,136,y,max(4,r+(f%4<2)),(MAG,ROS,ORG,PNK))
+        elif t<1.45: split_heart(c,136,112,30,(t-1)/.45)
+        if u<.45:
+            rnd=random.Random(5)
+            for i in range(14):
+                q=math.pi*(1.08+.84*rnd.random()); v=rnd.uniform(.5,1); R=190*v*(1-math.exp(-u*7)); x,yy=136+R*math.cos(q),256+R*math.sin(q)*.95+u*u*170
+                if i%2: heart(c,x,yy,rnd.choice((5,7)),(MAG,ROS,ORG,PNK))
+                else: rbox(c.d,x-3,yy-3,x+3,yy+3,K,2); rbox(c.d,x-2,yy-2,x+2,yy+2,GLD if i%4 else CRM,1)
+        if u<.14: ring(c.d,136,258,12+u*560,CRM,30)
     if off:
-        if t<1.45: split_heart(c,135,120,19,(t-1)/.45)
-        tape(c.d,"قطع شد!","play")
-    else: heart(c,135,120,15+3*(f%4<2),(MAG,ROS,ORG,PNK))
-    cap(c.d,[[("بعد ارگاسم",0),("چرا",0)],[("میل",1),("یهو",0),("قطع میشه؟",1)]],t,1.5,344)
+        for x0,k in ((100,0),(226,.5)):
+            for i in range(2): p=(t*1.5+k+i/2)%1; zed(c.d,x0+p*22,132-p*52,3+p*5,GLD)
+        tape(c.d,"خاموش شد!","play",y=62)
+    cap(c.d,[[("بعد ارگاسم",0),("چرا",0)],[("میل",1),("یهو",0),("قطع میشه؟",1)]],t,1.5,346)
 def r2(c,t,f):
     party(c,f,t); P=[(135,262),(62,268),(208,268),(98,222),(172,222),(32,226),(238,226),(135,186)]
     for i in sorted(range(8),key=lambda k:P[k][1]):
@@ -143,11 +193,15 @@ def r7(c,t,f):
         if t>=t0: x=(88,182)[k]; text(d,x,140-(f+k*2)%4,"؟",40,GLD,K,w="Black")
     tape(d,"صف مظنون‌ها","play",y=62); cap(d,[[("مقصر اصلی کیه؟",0)],[("هنوز معماست!",1)]],t,1,356)
 def r8(c,t,f):
-    outside(c,f+24); g=17-13*ease(t/.7); sw=.015*math.sin(f*.5); couple(c,f,g,1.22,218,"closed" if t>.35 else "half",smile=t>.35,sway=sw)
-    if t>.75: floaters(c,f,5,9,330)
-    p=min(.99,.08+t*.68); d=c.d; rbox(d,54,66,216,116,K,6); text(d,135,84,"در حال ریست... ",17,CRM); d.rectangle((66,95,204,107),outline=LAV)
-    n=int(p*17)
-    for i in range(n): d.rectangle((68+i*8,97,73+i*8,105),fill=GRN if i<n-1 or f%2 else CRM)
+    done=t>=1.25; bed(c,f+4,t,"open" if done else "closed","smile" if done or f%16<8 else "o",4,3)
+    if not done:
+        dim(c)
+        for x0,k in ((100,0),(226,.5)):
+            for i in range(2): p=(t*1.2+k+i/2)%1; zed(c.d,x0+p*22,150-p*30,3+p*4,GLD)
+    else: heart(c,136,166-(t-1.25)*60,13*ease((t-1.25)/.08)+(f%2),(MAG,ROS,ORG,PNK))
+    p=min(1,.06+t*.752); d=c.d; rbox(d,48,62,222,112,K,6); text(d,135,80,"ریست شد!" if done else "در حال ریست...",17,GLD if done else CRM); d.rectangle((66,91,204,103),outline=LAV)
+    n=int(p*17+1e-6)
+    for i in range(n): d.rectangle((68+i*8,93,73+i*8,101),fill=GRN if done or i<n-1 or f%2 else CRM)
     cap(d,[[("سرد نشده!",1)],[("مغزش داره",0),("ریست میشه",1)]],t,1.5,346)
 FN=[r1,r2,r3,r4,r5,r6,r7,r8]
 def draw(i,t):
