@@ -27,6 +27,7 @@ def tape(d,s,kind="ff",y=66):
 def heart_mask(cx,cy,r):
     x=(XX-cx)/r; y=-(YY-cy)/r+.15; return (x*x+y*y-1)**3-x*x*y**3*1.15<0
 def heart(c,cx,cy,r,cols=(MAG,ROS,ORG,PNK),out=K):
+    if r<1: return
     big=heart_mask(cx,cy,r+max(1.3,r*.07)); m=heart_mask(cx,cy,r)
     c.put(big,out); c.put(m,ramp(.62-((XX-cx)+(YY-cy)*1.2)/(r*3.4),list(cols)))
 def ring(d,x,y,r,col,n=20,skip=2):
