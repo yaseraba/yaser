@@ -1,8 +1,9 @@
 """«Why does a kiss feel so good?»: 8 shots, built on the drawing engine in scenes.py.
-Camera moves run at 30 fps; every character pose is quantised to 8 fps through f."""
+Shot functions take story time (real time / SLOW). Camera moves run at 30 fps; every character pose is quantised to 8 fps through f."""
 from scenes import *
 from scenes import _f
-LEN=[b-a for a,b in SHOTS]
+SLOW=2   # 1 = the 10 s cut, 2 = the 20 s cut. Stretches events and camera; poses stay at 8 fps.
+SHOTS=[(a*SLOW,b*SLOW) for a,b in SHOTS]
 def ease(x): x=min(1,max(0,x)); return x*x*(3-2*x)
 def cap(d, lines, t, dur, y=338):
     """Caption chips; words light up one after another, all lit by 45% of the shot."""
@@ -134,7 +135,7 @@ def blob(c,cx,cy,r,cols,f,seed,name=None,mood="happy",size=17):
 
 # ---------- shots ----------
 def k1(c,t,f):
-    outside(c,f); tq=f/8; gap=-3 if tq>=1 else 26*(1-ease(tq/1.0))-3*ease(tq/1.0)
+    outside(c,f); tq=f/8/SLOW; gap=-3 if tq>=1 else 26*(1-ease(tq/1.0))-3*ease(tq/1.0)
     z=1.2+.06*ease(t/1.5); couple(c,f,gap,z,eye="open" if tq<.6 else "closed",sway=.02*math.sin(f*.8))
     if t>=1: 
         q=t-1; ring(c.d,135,216,8+q*150,CRM,24); ring(c.d,135,216,2+q*110,ORG,20)
@@ -239,13 +240,13 @@ def k7(c,t,f):
     label(d,212,84,"ضربان","میره بالا",(178,150)); tape(d,"قلب","ff")
     cap(d,[[("قلبت",0),("تندتر",1),("می‌زنه",0)]],t,1,352)
 def k8(c,t,f):
-    outside(c,f+24); tq=f/8; g=-3 if tq<.9 else -3+20*ease((tq-.9)/.5)
+    outside(c,f+24); tq=f/8/SLOW; g=-3 if tq<.9 else -3+20*ease((tq-.9)/.5)
     z=1.32-.12*ease(t/1.5); floaters(c,f,7,9,300); couple(c,f,g,z,eye="closed" if tq<1.1 else "open",smile=tq>=.9,sway=.02*math.sin(f*.8)); floaters(c,f+9,5,4,330)
     if t<.35: ring(c.d,135,216,10+t*420,CRM,28)
     cap(c.d,[[("لمس +",0),("پاداش +",0),("صمیمیت",0)],[("واسه همینه",0),("انقدر خوبه!",1)]],t,1.5,344)
 FN=[k1,k2,k3,k4,k5,k6,k7,k8]
 def draw(i,t):
-    c=C(); FN[i](c,t,int(t*8+1e-6)); a=np.array(c.im)
+    c=C(); FN[i](c,t/SLOW,int(t*8+1e-6)); a=np.array(c.im)
     n=round(t*30)
     if i in (2,4,6) and n<3:                            # tape-style tear on the first frames after a cut
         r=random.Random(i*10+n)
