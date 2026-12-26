@@ -3,7 +3,7 @@ import os
 from PIL import Image, ImageDraw
 from scenes import *
 out=f"{D}/storyboard"; os.makedirs(out,exist_ok=True)
-KEY=[.9,1.0,.5,.4,1.0,.6,.5,.8]
+KEY=[.9,1.0,.4,.4,1.0,.6,.6,.8]
 S=2; P=20; TOP=34
 sheet=Image.new("RGB",(4*(W*S+P)+P,2*(H*S+P+TOP)+P),(12,13,22)); d=ImageDraw.Draw(sheet)
 for i,k in enumerate(KEY):
