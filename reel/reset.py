@@ -2,6 +2,7 @@
 brain, a bouncer, a master switch, a police line-up. Nothing explicit is drawn."""
 from coffee import *
 GOLD=[OCH,GLD,GLD,CRM]; PROL=[PLM,MAG,ROS,PNK]; SERO=[TEA,GRN,GRN,CRM]
+REWIND=False   # montage.py turns this on: shot 2 then rewinds from the opening clip
 DIM=np.arange(16,dtype=np.uint8)
 for a_,b_ in ((CRM,LAV),(GLD,BLU),(ORG,PLM),(PNK,BLU),(ROS,IND),(MAG,IND),(LAV,BLU),(BLU,IND),(IND,NVY),(PLM,NVY),(OCH,BRN),(GRN,TEA),(TEA,NVY),(NVY,K),(BRN,K)): DIM[a_]=b_
 def dim(c): c.a=DIM[c.arr()]; c._im()
@@ -56,7 +57,7 @@ def sleeper(c,cx,cy,kind,f,eye="open",mouth="smile",rot=0,look=0):
     dx,dy=XX-cx,YY-cy; lx,ly=dx*co+dy*si,-dx*si+dy*co; skin=[MAG,ROS,PNK,PNK,CRM] if g else [PLM,MAG,ROS,PNK,PNK]; hc=[K,BRN,BRN,OCH] if g else [K,NVY,NVY,IND]
     hair=lambda m:(c.put(m,ramp(noise(lx*.9+ly*.25,ly*.14,4,22)*.8+.12-(ly+60)/500,hc)),c.put(edge(m),K))
     if g: hair(mask_poly(smooth(S([(0,-66),(-36,-56),(-50,-20),(-58,20),(-62,58),(-44,74),(-30,50),(30,50),(40,74),(56,60),(52,16),(48,-22),(34,-56)]),5)))
-    m=mask_poly(smooth([(cx-22,cy+42),(cx-52,cy+58),(cx-60,cy+130),(cx+60,cy+130),(cx+52,cy+58),(cx+22,cy+42)])); c.put(m,ramp(.75+(XX-cx)/220-(YY-cy-50)/200+(noise(dx,dy,8,5)-.5)*.3,[MAG,ORG,GLD,GLD] if g else [NVY,TEA,GRN,GRN])); c.put(edge(m),K)
+    m=mask_poly(smooth([(cx-22,cy+42),(cx-52,cy+58),(cx-60,cy+130),(cx+60,cy+130),(cx+52,cy+58),(cx+22,cy+42)])); c.put(m,ramp(.75+(XX-cx)/220-(YY-cy-50)/200+(noise(dx,dy,8,5)-.5)*.3,[MAG,ROS,ROS,PNK] if g else [NVY,NVY,TEA,TEA])); u=(dx+500)//11; v=(dy+500)//11; q=np.hypot((dx+500)%11-5.5+1.5*np.sin(u*5+v*3),(dy+500)%11-5.5); c.put(m&(q<1.9)&(np.sin(u*12.9+v*78.2)>-.1),CRM if g else GLD); c.put(edge(m),K)   # pyjamas match the opening clip
     m=mask_poly(smooth([(cx-13,cy+30),(cx-15,cy+52),(cx,cy+62),(cx+15,cy+52),(cx+13,cy+30)])); c.put(m,ramp(.4+(XX-cx)/70,skin)); c.put(edge(m),K)
     if not g:
         for sd in (-1,1): m=mask_poly(smooth(S([(sd*34,-10),(sd*43,-13),(sd*45,2),(sd*38,12),(sd*33,8)]))); c.put(m,ramp(np.full((H,W),.6),skin)); c.put(edge(m),K)
@@ -89,7 +90,7 @@ def bed(c,f,t,eye,mouth,look=0,close=0):
     sleeper(c,76+close,186,"g",f,eye,mouth,.10,look); sleeper(c,196-close,184,"b",f,eye,mouth,-.10,-look)
     br=(0,1,2,2,1,0,0,0)[f//2%8]; s=258-br+5*np.sin(XX/43+.4)-9*np.exp(-((XX-76)/42)**2)-9*np.exp(-((XX-196)/42)**2); s=s+13; m=YY>s
     u=(XX+(YY-s))/30; v=(XX-(YY-s))/30; seam=(np.abs(u%1-.5)>.47)|(np.abs(v%1-.5)>.47); puff=np.hypot(u%1-.5,v%1-.5); fold=noise(XX,YY*.35,34,9)
-    c.put(m,ramp(.86-puff*.75-(YY-260)/520+(fold-.5)*.55,[PLM,MAG,ROS,ROS,PNK])); c.put(m&seam,PLM); c.put(m&(puff<.09),GLD)
+    c.put(m,ramp(.86-puff*.75-(YY-260)/520+(fold-.5)*.55,[NVY,PLM,PLM,MAG,ROS])); c.put(m&seam,NVY); c.put(m&(puff<.09),GLD)
     c.put(m&(YY<s+18),ramp(.9-(YY-s)/34+(noise(XX,YY,9,2)-.5)*.2,[LAV,CRM,CRM])); c.put((np.abs(YY-s)<1.2)|(np.abs(YY-s-18)<1),K)
 def r1(c,t,f):
     tq=f/8/SLOW; off=tq>=1; sleep=tq>=.9
@@ -117,7 +118,7 @@ def r2(c,t,f):
         t0=i*.09-.02; p=min(1,(t-t0)/.12)
         if p>0: x,y=P[i]; hop=(0,-7,-11,-7)[(f+i*2)%4]; dopa(c,x+3*math.sin(f*.8+i),y+hop+(1-p)*90,27 if i<3 else 22,f,i)
     if t>=.3: label(c.d,212,92,"دوپامین","موتورِ میل",(142,246))
-    tape(c.d,"قبل از اوج","play")
+    tape(c.d,"برگردیم قبل از اوج","rew") if REWIND else tape(c.d,"قبل از اوج","play")
     cap(c.d,[[("اولش مغزت",0)],[("پارتیِ دوپامینه!",1)]],t,1.5,352)
 def r3(c,t,f):
     a=ramp(.8-np.hypot(XX-120,YY-160)/300+(noise(XX,YY,30,3)-.5)*.2,[K,NVY,PLM,MAG] if t>=.5 else [K,K,NVY,PLM]); an=np.arctan2(YY-160,XX-122); 
@@ -198,7 +199,7 @@ def r8(c,t,f):
         dim(c)
         for x0,k in ((100,0),(226,.5)):
             for i in range(2): p=(t*1.2+k+i/2)%1; zed(c.d,x0+p*22,150-p*30,3+p*4,GLD)
-    else: heart(c,136,166-(t-1.25)*60,13*ease((t-1.25)/.08)+(f%2),(MAG,ROS,ORG,PNK))
+    else: heart(c,136,166-min(26,(t-1.25)*60),13*ease((t-1.25)/.08)+(f%2),(MAG,ROS,ORG,PNK))
     p=min(1,.06+t*.752); d=c.d; rbox(d,48,62,222,112,K,6); text(d,135,80,"ریست شد!" if done else "در حال ریست...",17,GLD if done else CRM); d.rectangle((66,91,204,103),outline=LAV)
     n=int(p*17+1e-6)
     for i in range(n): d.rectangle((68+i*8,93,73+i*8,101),fill=GRN if done or i<n-1 or f%2 else CRM)
