@@ -1,14 +1,14 @@
-"""python3 render.py kiss|coffee|reset out.mp4  -> 1080x1920, 30 fps, 20 s (SLOW=2), H.264 + AAC."""
+"""python3 render.py kiss|coffee|reset|bruise out.mp4  -> 1080x1920, 30 fps, H.264 + AAC."""
 import sys, subprocess, tempfile, os, importlib
 from multiprocessing import Pool
 import numpy as np
 M=importlib.import_module(sys.argv[1]); draw,SHOTS,D,W,H=M.draw,M.SHOTS,M.D,M.W,M.H
-AUDIO={"kiss":"audio.py","coffee":"coffee_audio.py","reset":"reset_audio.py"}[sys.argv[1]]
+AUDIO={"kiss":"audio.py","coffee":"coffee_audio.py","reset":"reset_audio.py","bruise":"bruise_audio.py"}[sys.argv[1]]
 def frame(n):
     i=next(k for k,(a,b) in enumerate(SHOTS) if a*30<=n<b*30); im=draw(i,(n-SHOTS[i][0]*30)/30)
     return np.array(im.convert("RGB")).tobytes()
 if __name__=="__main__":
-    out=sys.argv[2]; tmp=out+".part.mp4"; wav=os.path.join(tempfile.mkdtemp(),"a.wav"); subprocess.run([sys.executable,f"{D}/{AUDIO}",wav],check=True)
+    out=sys.argv[2]; tmp=out+".part.mp4"; wav=os.path.join(tempfile.mkdtemp(),"a.wav"); subprocess.run([sys.executable,f"{D}/{AUDIO}",wav],check=True,env={**os.environ,"SECS":str(SHOTS[-1][1])})
     p=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r","30","-i","-","-i",wav,
       "-vf","scale=1080:1920:flags=neighbor,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p","-c:v","libx264","-preset","medium","-crf","15","-tune","animation",
       "-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709","-c:a","aac","-b:a","192k","-t",str(SHOTS[-1][1]),"-movflags","+faststart",tmp],stdin=subprocess.PIPE)
