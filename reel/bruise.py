@@ -14,6 +14,7 @@ def flat(v,cols,soft=.0):
     q=np.clip(v,0,.9999)*len(cols); i=np.minimum((q+(BAY-.5)*soft).clip(0).astype(int),len(cols)-1); return np.array(cols,np.uint8)[i]
 def vor(px,py,P,asp=1.):
     d2=(px[:,None]-P[:,0])**2+((py[:,None]-P[:,1])*asp)**2; i=d2.argmin(1); two=np.sqrt(np.partition(d2,1,1)[:,:2]); two.sort(1); return i,two[:,0],two[:,1]-two[:,0]
+LIGHT={YEL}   # swatches that need dark text
 def cap(d,lines,t,dur,y=372):
     """Word-by-word captions; a colour word sits on a swatch of its own colour (h = palette index, 1 = accent)."""
     ft=font(21,"Black"); n=sum(len(l) for l in lines); k=0; y+=max(0,round(6-t*30))
@@ -23,7 +24,7 @@ def cap(d,lines,t,dur,y=372):
         for i,(q,h,w) in enumerate(ws):
             on=t>=k*dur*.45/n-1e-6; k+=1; cc=3
             if on: cc=ORG if h==1 else CRM
-            if on and h>1: rbox(d,round(x-w)-5,cy-13,round(x)+4,cy+12,h,4); cc=K if h==YEL else CRM
+            if on and h>1: rbox(d,round(x-w)-5,cy-13,round(x)+4,cy+12,h,4); cc=K if h in LIGHT else CRM
             d.text((round(x-w),cy+6),q,font=ft,fill=cc,direction="rtl",anchor="ls"); x-=w+(sp[i+1] if i+1<len(ws) and (h<2) else 13)
 def lbl(d,x,y,l1,l2,to,col=GLD,chip=False):
     if chip: q=max((lambda b:b[2]-b[0])(tw(l,font(16 if l==l1 else 15))) for l in (l1,l2) if l)//2+7; x=max(x,q+4); rbox(d,x-q,y-15,x+q,y+(28 if l2 else 10),K,4)
