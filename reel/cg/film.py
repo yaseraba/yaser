@@ -155,7 +155,7 @@ M_br,_=mat("brow",(.36,.12,.02),.8); BR=[mesh("brow",*ball(1,24,(.135,.05,.036))
 SM=mouth(root,RB+.012,{"worry":(.17,lambda u:.055*math.sqrt(max(0,1-u*u))-.03*u*u,lambda u:-.12*math.sqrt(max(0,1-u*u))-.03*u*u),"shut":(.30,lambda u:.10*u*u-.03,lambda u:.10*u*u-.055+.02*u*u),"joy":(.46,lambda u:.115+.13*u*u-.13,lambda u:.115-.34*math.sqrt(max(0,1-u*u))+.13*u*u-.13)},mouth_mat(),EL0)
 M_ft,_=mat("feet",(.82,.24,.05),.42,.5,(1,.4,.2),.15,coat=.2); FT=[mesh("foot",*ball(1,40,(.22,.33,.13)),M_ft,root) for s in (-1,1)]
 def armg():
-    P=[(-.05,0,0),(.16,0,0),(.32,0,0),(.42,0,0)]; S=spline(P,6); V,F=sweep([S[0]]+S+[S[-1]+np.array([.01,0,0])],[.001]+[.092]*len(S)+[.001],24); F=[f[::-1] for f in F]; V2,F2=ball(.15,32,(1.1,.75,1)); k=len(V); V=[tuple(v) for v in V]+[(x+.50,y,z) for x,y,z in V2]; F+= [tuple(a+k for a in f) for f in F2]; V3,F3=ball(.062,20,(1,1,1.5)); k=len(V); V+=[(x+.45,y-.03,z+.15) for x,y,z in V3]; F+=[tuple(a+k for a in f) for f in F3]; return V,F
+    P=[(-.05,0,0),(.16,0,0),(.32,0,0),(.42,0,0)]; S=spline(P,6); V,F=sweep([S[0]-np.array([.01,0,0])]+S+[S[-1]+np.array([.01,0,0])],[.001]+[.092]*len(S)+[.001],24); V2,F2=ball(.15,32,(1.1,.75,1)); k=len(V); V=[tuple(v) for v in V]+[(x+.50,y,z) for x,y,z in V2]; F+= [tuple(a+k for a in f) for f in F2]; V3,F3=ball(.062,20,(1,1,1.5)); k=len(V); V+=[(x+.45,y-.03,z+.15) for x,y,z in V3]; F+=[tuple(a+k for a in f) for f in F3]; return V,F
 AR=[mesh("arm",*armg(),M_ft,root) for s in (-1,1)]
 for o in AR: q=o.modifiers.new("r","REMESH"); q.mode="VOXEL"; q.voxel_size=.018; q.use_smooth_shade=True; q=o.modifiers.new("s","SMOOTH"); q.factor=.5; q.iterations=8
 
