@@ -1,7 +1,5 @@
 """Soundtrack of anxiety.py (SECS=30): chiptune at 120 BPM that ducks under the Persian voice-over."""
-import subprocess
 from synth import *
-import synth
 from anxiety import T0,W0,VO0,D
 AM,F_,C_,G_,DM,E_=(45,(57,60,64,69)),(41,(57,60,65,69)),(48,(55,60,64,67)),(43,(55,59,62,67)),(38,(57,62,65,69)),(40,(56,59,64,68))
 CH=[(0,AM),(2.5,AM),(4,F_),(6,DM),(8,E_),(10,F_),(11.5,C_),(13.25,AM),(15.25,DM),(17.75,AM),(19.75,E_),(21.5,F_),(23.5,DM),(25.75,F_),(27,G_),(28.25,C_),(30,None)]
@@ -45,12 +43,5 @@ for n in (0,1):
 for k in range(12): note(17.9+k*.28*(1-k*.02),(57,60,64,60)[k%4]+12,.12,.026,.25,(-.6,.6)[k%2],12)                                                              # the loop keeps circling
 for t in T0[1:-1]: add(t-.12,noi(.12,2)*np.linspace(0,1,int(.12*SR))**2,.08); add(t,noi(.22,2)*env(.22,.001,15),.08)
 for k,m in enumerate((72,76,79,84,88)): note(W0("متخصص")+.05+k*.08,m,.5,.045,.5,(-.4,.4)[k%2],5)
-# ---- mix: the voice leads, the music steps back whenever it speaks
-raw=subprocess.run(["ffmpeg","-v","error","-i",f"{D}/assets/anxiety_vo.wav","-af","highpass=f=85,equalizer=f=250:t=q:w=1:g=-1.5,equalizer=f=3500:t=q:w=1.2:g=2.5,deesser,acompressor=threshold=-24dB:ratio=3:attack=6:release=120,loudnorm=I=-15.5:TP=-2:LRA=7","-ar",str(SR),"-ac","1","-f","f32le","-"],capture_output=True,check=True).stdout
-v=np.frombuffer(raw,np.float32).astype(float); vo=np.zeros(N); i=int(VO0*SR); v=v[:N-i]; vo[i:i+len(v)]=v
-x=np.stack([synth.L,synth.R]); x-=x.mean(1,keepdims=True); F=np.fft.rfftfreq(N,1/SR); x=np.fft.irfft(np.fft.rfft(x)*(1/np.sqrt(1+(F/9000)**4))*(F/np.sqrt(F**2+30**2)),N); x=np.tanh(x/np.abs(x).max()*1.7); x*=.42/np.abs(x).max()
-w=int(.02*SR); e=np.sqrt(np.convolve(vo**2,np.ones(w)/w,"same")); act=(e>.012).astype(float); k=int(.18*SR); act=np.convolve(act,np.ones(k)/k,"same").clip(0,1); act=np.minimum(1,act*1.6)
-duck=1-.62*act; bus=x*duck
-if len(sys.argv)>2: r=lambda y:20*np.log10(np.sqrt(np.mean(y[...,act>.9]**2))+1e-9); print("voice/music under speech, dB:",round(r(vo),1),round(r(bus),1))
-y=bus+vo; y=np.tanh(y*1.02)/1.02; y*=min(1,10**(-1.5/20)/np.abs(y).max()); y[:,-4800:]*=np.linspace(1,0,4800)
-with wave.open(sys.argv[1],"wb") as o: o.setnchannels(2); o.setsampwidth(2); o.setframerate(SR); o.writeframes((y.T*32767).astype("<i2").tobytes())
+from voicemix import mix
+mix(sys.argv[1],f"{D}/assets/anxiety_vo.wav",VO0,len(sys.argv)>2)

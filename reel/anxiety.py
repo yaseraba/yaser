@@ -13,6 +13,7 @@ BODY=hexp("0b0f1e 14213c 2c1438 6a70ac 5c2a62 8c3c78 c4608c f09cae 1d4666 fbeed2
 
 # ---------------------------------------------------------------- captions locked to the voice
 S_,A_=ORG,VIO
+DARKTXT=set()          # extra swatches that need dark text (used by later reels)
 PAGES=[[[("استرس",S_),("+و",0),("اضطراب",A_)],[("یکی",0),("نیستن!",0)]],
  [[("استرس",S_),("یعنی",0),("یه",0)],[("فشارِ",1),("واقعی",1)]],[[("همین",0),("الان",0),("جلوته",0)]],
  [[("آمیگدال",GLD),("آژیر",0),("می‌کشه",0)]],[[("آدرنالین",GLD),("می‌ریزه",0)],[("تو",0),("خون",0)]],[[("قلبت",1),("تند",0),("می‌زنه!",0)]],
@@ -39,7 +40,7 @@ def capt(d,T,y=372):
         for n,(q,h,w) in enumerate(ws):
             on=T>=ts[k]-.05; k+=1; cc=3
             if on: cc=ORG if h==1 else CRM
-            if on and h>1: rbox(d,round(x-w)-5,cy-14,round(x)+4,cy+13,h,4); cc=K if h==GLD else CRM
+            if on and h>1: rbox(d,round(x-w)-5,cy-14,round(x)+4,cy+13,h,4); cc=K if h==GLD or h in DARKTXT else CRM
             d.text((round(x-w),cy+6),q,font=ft,fill=cc,direction="rtl",anchor="ls"); x-=w+(sp[n+1] if n+1<len(ws) and h<2 else 13)
 
 # ---------------------------------------------------------------- props

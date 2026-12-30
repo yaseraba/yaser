@@ -1,0 +1,12 @@
+ElevenLabs, eleven_v4, voice Laura, language fa, seed 11 (sentence 2 from seed 1: it says rAyno, not rEyno); rubberband tempo 1.12.
+The zad of «ضعیف» is spelled with ز so the sound is not swallowed.
+
+[playful] [speaking fast] اَز سَرما، سَرما نِمی‌خوری!
+[speaking fast] بیشتَرِ وَقتا، مُقَصِّر یِه ویروسِه: راینوویروس.
+اَز دَستِت میرِه تو دَماغِت، می‌چَسبِه بِه سِلول‌ها.
+[mysterious] میرِه داخِل، هِزارتا کُپی اَز خودِش می‌سازِه!
+[serious] بَدَنِت کِه بِفَهمِه، لَشکَر می‌فِرِستِه!
+[excited] [speaking fast] رَگ‌ها گُشاد میشَن، دَماغِت کیپ میشِه، عَطسِه می‌کُنی!
+[surprised] یَعنی بیشتَرِ این حالِ بَد، کارِ خودِ بَدَنِتِه!
+[curious] پَس چِرا زِمِستون؟ چون هَمِه تو اُتاقِ دَربَستِه‌ایم، دَماغِ سَرد هَم زَعیف‌تَر می‌جَنگِه.
+[warm] پَس دَستاتو بِشور! آنتی‌بیوتیک هَم، رو ویروس اَثَر نَدارِه.
