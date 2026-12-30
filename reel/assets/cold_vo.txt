@@ -16,3 +16,5 @@ Later fixes
   [confident] مامانِت میگِه سَرما می‌خوری. وَلی اَز سَرما، سَرما نِمی‌خوری!   with the pitch of «سرما» flattened and «نِـ» raised (Praat PSOLA).
 - Sentence 6: «گُشاد» and «می‌کُنی» came out with a long u when written with damma; plain spelling gives the right o (seed 11):
   [excited] [speaking fast] رگ‌ها گشاد می‌شَن، دَماغِت کیپ میشِه، عطسه میکنی!
+- Noise: rubberband and the compressor + loudnorm chain roughened the voice. Tempo is now changed with atempo, and voicemix.py uses
+  slow level riding, a gentle EQ and a look-ahead limiter instead.
