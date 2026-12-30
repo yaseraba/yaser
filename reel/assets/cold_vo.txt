@@ -10,3 +10,9 @@ The zad of «ضعیف» is spelled with ز so the sound is not swallowed.
 [surprised] یَعنی بیشتَرِ این حالِ بَد، کارِ خودِ بَدَنِتِه!
 [curious] پَس چِرا زِمِستون؟ چون هَمِه تو اُتاقِ دَربَستِه‌ایم، دَماغِ سَرد هَم زَعیف‌تَر می‌جَنگِه.
 [warm] پَس دَستاتو بِشور! آنتی‌بیوتیک هَم، رو ویروس اَثَر نَدارِه.
+
+Later fixes
+- Sentence 1: the accent must fall on «نِمی‌خوری», not on the second «سرما». «سرما نمی‌خوری» comes from seed 5 of
+  [confident] مامانِت میگِه سَرما می‌خوری. وَلی اَز سَرما، سَرما نِمی‌خوری!   with the pitch of «سرما» flattened and «نِـ» raised (Praat PSOLA).
+- Sentence 6: «گُشاد» and «می‌کُنی» came out with a long u when written with damma; plain spelling gives the right o (seed 11):
+  [excited] [speaking fast] رگ‌ها گشاد می‌شَن، دَماغِت کیپ میشِه، عطسه میکنی!

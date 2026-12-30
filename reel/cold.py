@@ -5,7 +5,7 @@ from anxiety import *
 from bruise import _tape
 VIR=14; A.DARKTXT.add(VIR); VO0=.15
 A.WORDS[:]=[(w,a+VO0,b+VO0) for w,a,b in json.load(open(f"{D}/assets/cold_words.json"))]
-T0=[0,2.25,5.5,7.25,8.5,11.75,14.5,16.75,17.75,20.5,23.5,25.5,26.75,30]; A.T0=T0; SHOTS=list(zip(T0[:-1],T0[1:]))
+T0=[0,2.25,5.5,7.25,8.5,11.75,14.5,17,18,20.75,23.75,25.75,27,30]; A.T0=T0; SHOTS=list(zip(T0[:-1],T0[1:]))
 A.PAGES[:]=[[[("از",0),("سرما،",1)],[("سرما",0),("نمی‌خوری!",0)]],
  [[("بیشترِ",0),("وقتا",0),("مقصر",1)],[("یه",0),("ویروسه:",VIR)]],[[("راینوویروس",VIR)]],
  [[("از",0),("دستت",0),("میره",0)],[("تو",0),("دماغت",1)]],[[("می‌چسبه",1),("به",0),("سلول‌ها",0)]],
@@ -257,7 +257,7 @@ def s9(c,t,f):
     x,y=172,281; d.line((x-18,y-6,x+34,y-30),fill=K,width=9); d.line((x-18,y-6,x+34,y-30),fill=CRM,width=6); d.line((x-14,y-8,x+16,y-22),fill=ORG,width=2)     # thermometer
     for s in (-1,1):
         for k in range(2): u=(t*.9+k*.5)%1; X=hx+s*62; d.arc((X-8+s*u*8,206-u*34,X+8+s*u*8,222-u*34),90 if s>0 else -90,270 if s>0 else 90,fill=ORG,width=2)
-    tb=W0("کارِ".replace("ِ",""))-17.75; g=ease((t-.45)/.9); x0,x1,y0,y1=22,248,92,126; rbox(d,x0-3,y0-3,x1+3,y1+3,K,5); d.rectangle((x0,y0,x1,y1),fill=3); xm=x1-46*ease(t/.35); d.rectangle((xm,y0,x1,y1),fill=VIR); d.rectangle((xm-(xm-x0)*g,y0,xm,y1),fill=GLD); d.rectangle((xm-2,y0,xm,y1),fill=K); d.line((x0+2,y0+3,x1-2,y0+3),fill=CRM)
+    tb=W0("کارِ".replace("ِ",""))-18; g=ease((t-.45)/.9); x0,x1,y0,y1=22,248,92,126; rbox(d,x0-3,y0-3,x1+3,y1+3,K,5); d.rectangle((x0,y0,x1,y1),fill=3); xm=x1-46*ease(t/.35); d.rectangle((xm,y0,x1,y1),fill=VIR); d.rectangle((xm-(xm-x0)*g,y0,xm,y1),fill=GLD); d.rectangle((xm-2,y0,xm,y1),fill=K); d.line((x0+2,y0+3,x1-2,y0+3),fill=CRM)
     virus(d,x1-23,109,11,f)
     if t>=tb-.1: wbc(d,46,111,12,f,0,"war",False); text(d,128,118,"واکنشِ بدن",22,K,None,"m","Black")
     elif g>.5: text(d,112,119,"؟",28,K,None,"m","Black")
@@ -266,7 +266,7 @@ def s9(c,t,f):
             if t>tb+.05+k*.18: w=(lambda b:b[2]-b[0])(tw(q,font(16)))//2+7; X=min(max(X,w+4),W-w-4); rbox(d,X-w,Y-14,X+w,Y+11,K,4); text(d,X,Y+3,q,16,GLD,None)
 def s10(c,t,f):
     """Winter: everyone breathes the same closed room."""
-    th=W0("همه")-20.5; a=np.full((H,W),11,np.uint8); a[(XX%30<1)]=12; a[(noise(XX,YY,34,3)>.6)&(BAY<.2)]=GLD; wx=(XX>52)&(XX<218)&(YY>86)&(YY<204); a[wx]=flat(.2+(YY-86)/150,[1,3,13],.4)[wx]; h=YY-(176+7*np.sin(XX/17)); a[wx&(h>0)]=CRM; c.a=a; c._im(); d=c.d
+    th=W0("همه")-20.75; a=np.full((H,W),11,np.uint8); a[(XX%30<1)]=12; a[(noise(XX,YY,34,3)>.6)&(BAY<.2)]=GLD; wx=(XX>52)&(XX<218)&(YY>86)&(YY<204); a[wx]=flat(.2+(YY-86)/150,[1,3,13],.4)[wx]; h=YY-(176+7*np.sin(XX/17)); a[wx&(h>0)]=CRM; c.a=a; c._im(); d=c.d
     for i in range(46): x=54+(i*53+f*3)%162; y=88+(i*31+f*(6+i%3*2))%114; d.rectangle((x,y,x+1+(i%3==0),y+1+(i%3==0)),fill=CRM)
     for x in (80,196): d.polygon([(x-14,182),(x+14,182),(x,146)],fill=4,outline=K)
     a=c.arr(); fr=(wx&~((XX>59)&(XX<211)&(YY>93)&(YY<197)))|(wx&((np.abs(XX-135)<4)|(np.abs(YY-145)<2))); a[fr]=12; a[fr&((XX+YY)%9<2)]=2; c.a=a; c._im(); c.put(edge(wx),K); c.put(edge(fr),K); d=c.d
@@ -328,7 +328,7 @@ def s13(t,f):
         if q<.35:
             for k in range(9): a_=2.2+k*.24; R0=58+q*60; d.line((vx+R0*math.cos(a_),vy+R0*math.sin(a_),vx+(R0+12)*math.cos(a_),vy+(R0+12)*math.sin(a_)),fill=GLD,width=3)
     lbl(d,72,112,"آنتی‌بیوتیک","فقط برای باکتری",(int(px),int(py-r-2)),GLD,True) if t>.75 else None
-    te=W0("اثر")-26.75
+    te=W0("اثر")-27
     if t>=te: u=ease((t-te)/.15); X0,Y0=px,py; L=20+16*(1-u); [[d.line((X0-L,Y0-L*s,X0+L,Y0+L*s),fill=cc,width=w) for s in (-1,1)] for w,cc in ((12,K),(7,ORG))]
     if t>1.9: text(d,vx,vy-66,"هه هه!",18,VIR,K,"m","Black")
     for i in range(12): x=(i*53+f*2)%290-10; y=66+(i*83)%270; (abs(x-vx)>62 or abs(y-vy)>62) and abs(y-112)>34 and abs(x-px)>42 and stampim(c,VS,x,y)
