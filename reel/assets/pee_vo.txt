@@ -14,3 +14,9 @@ ElevenLabs, eleven_v4, voice Laura, language fa. Sentences 1-6 seed 1, 7-11 seed
 [warm] پَس لِباسِ گَرم بِپوش،
 [urgent] جیشِتَم نِگَه نَدار. زود باش، بُدو بُدو بُدو!
 [relieved sigh] آخِیش! [shocked] عِه! دوبارِه؟
+
+Later fixes (plain spelling beats full diacritics when a vowel or the accent goes wrong)
+- Sentence 1 (hamash, not hamesh), seed 1: [playful] چرا این روزا، همش جیش داریم؟
+- Sentence 3 (angoshta, not angooshta), seed 1: [sassy] انگشتا؟ فعلاً مُهِم نیستَن!
+- Sentence 6 (avaz), seed 1: [annoyed] نَداریم بابا! فقط جاش عوض شده!
+- Sentence 9 (accent on GARmet, GOOLet), seed 4: [calm] تازه گرمت هم نمی‌کنه؛ فقط گولت می‌زنه!   («-met» lowered a little with Praat PSOLA)
