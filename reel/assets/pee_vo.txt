@@ -1,0 +1,16 @@
+ElevenLabs, eleven_v4, voice Laura, language fa. Sentences 1-6 seed 1, 7-11 seed 1 (second request), «جیشتم ... بدو» seed 5. Tempo 1.07 (atempo).
+625 characters for the whole text. «بدو» came out as "bado" in the long take; repeated three times with damma it is right.
+
+[playful] چِرا این روزا، هَمَش جیش داریم؟
+[speaking fast] هَوا کِه سَرد میشِه، بَدَنِت داد می‌زَنِه: خون! بیا وَسَط!
+[sassy] اَنگُشتا؟ فِعلاً مُهِم نیستَن!
+[laughing] حالا وَسَطِ بَدَنِت، میشِه مِتروی هَفتِ صُبح!
+[panicked] کلیه‌هات میگَن: اوه اوه! چِقَدر آبِ اِضافِه داریم!
+[annoyed] نَداریم بابا! فَقَط جاش عَوَض شُدِه!
+---
+[deadpan] وَلی کلیه گوش نِمیدِه، شیر رو تا تَه باز می‌کنه!
+[mischievous] حالا آبجو هَم خوردی؟ اَلکُل، نِگَهبانِ آب رو می‌خوابونِه!
+[playful] تازِه، گَرمِت هَم نِمی‌کنه. فَقَط گولِت می‌زَنِه!
+[warm] پَس لِباسِ گَرم بِپوش،
+[urgent] جیشِتَم نِگَه نَدار. زود باش، بُدو بُدو بُدو!
+[relieved sigh] آخِیش! [shocked] عِه! دوبارِه؟

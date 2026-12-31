@@ -1,6 +1,6 @@
 """Small chiptune synth: band-limited pulses, stepped triangle, noise, and a mixer."""
 import numpy as np, wave, sys, os
-Z=2; SR=48000; N=SR*int(os.environ.get("SECS",10*Z)); L=np.zeros(N); R=np.zeros(N); rng=np.random.default_rng(1)
+Z=2; SR=48000; N=round(SR*float(os.environ.get("SECS",10*Z))); L=np.zeros(N); R=np.zeros(N); rng=np.random.default_rng(1)
 def hz(m): return 440*2**((m-69)/12)
 def add(t,x,g=1,pan=0):
     i=round(t*SR); x=x[:max(0,N-i)]; L[i:i+len(x)]+=x*g*min(1,1-pan); R[i:i+len(x)]+=x*g*min(1,1+pan)
