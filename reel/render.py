@@ -1,9 +1,9 @@
-"""python3 render.py kiss|coffee|reset|bruise|pill|anxiety|cold|pee|nozzle out.mp4  -> 1080x1920, 30 fps, H.264 + AAC."""
+"""python3 render.py kiss|coffee|reset|bruise|pill|anxiety|cold|pee|nozzle|vest out.mp4  -> 1080x1920, 30 fps, H.264 + AAC."""
 import sys, subprocess, tempfile, os, importlib
 from multiprocessing import Pool
 import numpy as np
 M=importlib.import_module(sys.argv[1]); draw,SHOTS,D,W,H=M.draw,M.SHOTS,M.D,M.W,M.H
-AUDIO={"kiss":"audio.py","coffee":"coffee_audio.py","reset":"reset_audio.py","bruise":"bruise_audio.py","pill":"pill_audio.py","anxiety":"anxiety_audio.py","cold":"cold_audio.py","pee":"pee_audio.py","nozzle":"nozzle_audio.py"}[sys.argv[1]]
+AUDIO={"kiss":"audio.py","coffee":"coffee_audio.py","reset":"reset_audio.py","bruise":"bruise_audio.py","pill":"pill_audio.py","anxiety":"anxiety_audio.py","cold":"cold_audio.py","pee":"pee_audio.py","nozzle":"nozzle_audio.py","vest":"vest_audio.py"}[sys.argv[1]]
 def frame(n):
     i=next(k for k,(a,b) in enumerate(SHOTS) if a*30<=n<b*30); im=draw(i,(n-SHOTS[i][0]*30)/30)
     return np.array(im.convert("RGB")).tobytes()
