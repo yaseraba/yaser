@@ -14,7 +14,7 @@ def vnose(t):
     return 118.-(2.2*math.exp(-(t-22)*5)*math.sin((t-22)*34) if t<REB else 0)
 def vbul(t):                                                                               # bullet nose x, drop y
     if t<REB: return vnose(t),0.
-    u=t-REB; return 118-88*max(0,u/.8)**1.6,0.
+    u=t-REB; return 118-88*(1-max(0,1-u/.8)**1.8),0.
 mush=lambda t:float(np.interp(t,[14.2,15,16,17,18,20,22],[0,.10,.32,.55,.72,.92,1])) if t<V_IN1 else 1.
 RF=lambda m:11+17*m
 _g=np.arange(14,22,1/120); _vn=np.array([vnose(x) for x in _g]); TB=[float(_g[np.argmax(_vn>i*SPC+6)]) for i in range(NBRK)]; HB=[RF(mush(x))+3.5 for x in TB]
@@ -177,7 +177,7 @@ def outside(t):
 ROW=(np.arange(H)+.5)
 def sheet_geom(t,Yr):
     """x of each aramid sheet at every screen row, and whether it is broken there."""
-    nl=vnose(t) if t<REB else 118-46*(1-math.exp(-(t-REB)*6)*math.cos((t-REB)*22)); m=mush(t); rf=RF(m); ay=np.abs(Yr); fr=nl-np.minimum(1,ay/rf)**2*(4+9*(1-m)); edge_=nl-(4+9*(1-m)); P=[];G=[];prev=None
+    nl=vnose(t) if t<REB else max(vbul(t)[0],72+1.5*math.sin((t-REB)*30)*math.exp(-(t-REB)*4)); m=mush(t); rf=RF(m); ay=np.abs(Yr); fr=nl-np.minimum(1,ay/rf)**2*(4+9*(1-m)); edge_=nl-(4+9*(1-m)); P=[];G=[];prev=None
     for i in range(N_):
         e=ease((t-11.6-i*.125)/.24); xc=153-(N_-1-i)*4.4; x=xc+(i*SPC-xc)*e; p=np.full(H,x); gap=np.zeros(H,bool)
         if t>13.9:
