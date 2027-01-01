@@ -1,9 +1,14 @@
-"""Sound of vest.py. 120 BPM, 16 bars of 2 s. A sneaking spy groove; inside the vest the band is replaced by the cloth itself: each sheet that
-appears is a note, each sheet that is hit is a drum, and the gaps grow as the bullet slows. Then one heavy stop, and a breath."""
+"""Sound of vest.py, 42 s, 120 BPM. A sneaking spy groove that falls over with the man, is rewound, and comes back with the vest. In the weight
+test every plate is a note; inside the vest the band is replaced by the cloth itself. Parts are written on the inner clocks of their scenes: at(offset)."""
 from synth import *
 import synth, math
 from voicemix import smooth,eq,bell,shelf,limit,wave_out,db
-from vest import BEATS,SNAP,STOP,REB,N_
+from vest import BEATS,SNAP,STOP,REB,N_,PL,SNP
+_add=synth.add; OFF=0.
+def at(o):
+    global OFF; OFF=o
+def add(t,x,g=1,pan=0): _add(t+OFF,x,g,pan)
+synth.add=add
 TT=np.arange(N)/SR; S16=.125
 def bus(fn):
     synth.L[:]=0; synth.R[:]=0; fn(); return np.stack([synth.L.copy(),synth.R.copy()])
@@ -31,26 +36,37 @@ def sneak(t0,r,riff,full=2,n=16):
         if full>1 and k in (0,3,6,10,12): bell_(t,.028)
     for k,i,d in ((0,0,.16),(3,0,.1),(4,12,.08),(6,10,.12),(8,0,.1),(11,7,.1),(12,10,.1),(14,11,.1)): k<n and bass(t0+k*S16,r+i,d,.30)
     for k,m in riff: k<n and (note(t0+k*S16,m,.17,.055,.25,.1,7,.006),note(t0+k*S16,m-12,.13,.03,.5,-.25,9),note(t0+(k+3)*S16,m,.1,.014,.125,-.6,9))
+def held(t0,n):                                                                                                               # held breath
+    for k in range(n): bass(t0+k*S16,28 if k%4 else 40,.09,.16); tak(t0+k*S16,.05 if k%2 else .09,(-.4,.4)[k%2])
+    for m,p in ((64,-.3),(65,.3)): x=synth.T(n*S16); add(t0,pulse(hz(m)*(1+.004*np.sin(40*x)),n*S16,.5)*np.minimum(1,x/.1),.018,p)
 def music():
-    for k in range(12): bass(k*S16,28 if k%4 else 40,.09,.16); tak(k*S16,.05 if k%2 else .09,(-.4,.4)[k%2])                       # held breath
-    for m,p in ((64,-.3),(65,.3)): x=synth.T(1.5); add(0,pulse(hz(m)*(1+.004*np.sin(40*x)),1.5,.5)*np.minimum(1,x/.1),.018,p)
-    sneak(2,40,RIFF,1); sneak(4,40,[(12,71),(13,70),(14,69),(15,67)],2,12)
-    sneak(5.5,40,RIF2,2,16)
-    for k in range(4): tak(7.5+k*S16,.08+.02*k,(-.4,.4)[k%2])
+    at(0); held(0,16); sneak(2.5,40,RIF2,1,16)
+    for k in range(4): tak(4.5+k*S16,.06+.02*k,(-.4,.4)[k%2])
+    for k,(m,d) in enumerate(((67,.3),(66,.3),(65,.3),(64,.75))): t=5.15+k*.32; x=synth.T(d); add(t,pulse(hz(m-12)*(1-.05*x/d+.012*np.sin(2*np.pi*6*x)),d,.35)*np.minimum(1,x/.02)*np.minimum(1,(d-x)/.05),.085,-.1); bass(t,m-36,d*.7,.2)     # the band falls over too
+    for k,m in enumerate((64,67,71,76)): note(8.25+k*S16,m,.1,.05,.25,-.3+.2*k,10); snare(8.25+k*S16,.05+.03*k)
+    for m,p in zip((64,68,71,76),(-.4,-.1,.2,.4)): note(8.75,m,.5,.045,.5,p,4)
+    kick(8.75,.6); bass(8.75,40,.3,.35)
+    at(1)
     for k in range(16):                                                                                                       # bullet and man: tremolo climbs
-        t=8+k*S16; note(t,64+k//4+(k%2)*6,.10,.030+.0016*k,.25,(-.5,.5)[k%2],13); bass(t,28+k//4+(12 if k%4==0 else 0),.09,.22); (k%2==0) and kick(t,.3+.02*k); k>11 and tak(t,.1)
+        t=9+k*S16/2; t=8+k*S16; note(t,64+k//4+(k%2)*6,.10,.030+.0016*k,.25,(-.5,.5)[k%2],13); bass(t,28+k//4+(12 if k%4==0 else 0),.09,.22); (k%2==0) and kick(t,.3+.02*k); k>11 and tak(t,.1)
     SC=[52,55,57,59,62,64,67,69,71,74,76,79,81,83,86,88,91,93]
     for i in range(N_): note(11.6+i*S16,SC[i],.26,.17,.25,-.5+i/17,8); note(11.6+i*S16,SC[i]-12,.2,.085,.5,-.5+i/17,8)        # one note for every sheet
+    at(0)                                                                                                                      # weights: a plate, a note
+    for k in range(20): t=16+k*S16; hat(t,.05 if k%4==2 else .02); (k%4==0) and kick(t,.5); (k%8==4) and clap(t,.10); k in (2,6,11,13,18) and tak(t,.09)
+    for k,p in enumerate(PL): m=(64,67,69,71,74,76,79,83)[k]; note(p+.14,m,.3,.085,.25,.3,6); note(p+.14,m-12,.3,.04,.5,.3,6); bass(p+.14,(40,40,43,43,45,45,47,47)[k],.2,.28)
+    for b,(t0,c) in enumerate(((19.,(52,59,64,67)),(20.,(55,59,62,67)),(21.,(57,60,64,69)))):                                     # inside the yarn: glassy arpeggio
+        for k in range(8 if b<2 else 4): note(t0+k*S16,c[(k*3)%4]+24,.3,.032,.5,(-.5,.5)[k%2],7); k%4==0 and bass(t0+k*S16,c[0]-12,.3,.22)
+        for m,p in zip(c,(-.5,-.15,.15,.5)): x=synth.T(1.0 if b<2 else .5); add(t0,pulse(hz(m),len(x)/SR,.5)[:len(x)]*np.minimum(1,x/.15)*np.minimum(1,(x[-1]-x)/.05),.016,p)
+    for k in range(4): tak(21.5+k*S16,.08+.03*k,(-.4,.4)[k%2]); snare(21.5+k*S16,.05+.03*k)
+    at(8)
     for h in BEATS: dum(h,.42,0); kick(h,.55)
     for k in range(32):                                                                                                       # a pedal that runs out of breath
-        t=14+2*k*S16+.0; n_=(28,28,31,28,33,28,34,33)[k%8]; (t<18 or k%2==0) and t<21 and bass(t,n_,.14,.24*(1-.45*(t-14)/8)); t<18 and hat(t+S16,.035)
-    for b,(a_,c) in enumerate(((16,(52,59,64)),(18,(50,57,62)),(20,(48,55,60)))):
+        t=14+2*k*S16; n_=(28,28,31,28,33,28,34,33)[k%8]; (t<18 or k%2==0) and t<21 and bass(t,n_,.14,.24*(1-.45*(t-14)/8)); t<18 and hat(t+S16,.035)
+    for a_,c in ((16,(52,59,64)),(18,(50,57,62)),(20,(48,55,60))):
         for m,p in zip(c,(-.4,0,.4)): x=synth.T(2.); add(a_,pulse(hz(m),2.,.5)*np.minimum(1,x/.3)*np.minimum(1,(2.-x)/.05),.016,p)
-    for k,m in ((0,76),(3,79),(6,83)): note(24.1+k*S16,m,.1,.0,.25)
-    sneak(26.0,36,[],1); sneak(28,40,RIF3,2); sneak(30,35,[(0,71),(3,69),(4,66)],2,5)
-    for k in range(10): t=30.75+k*S16; bass(t,28 if k%4 else 40,.09,.16); tak(t,.05 if k%2 else .09,(-.4,.4)[k%2])
-    for m,p in ((64,-.3),(65,.3)): x=synth.T(1.0); add(31,pulse(hz(m)*(1+.004*np.sin(40*x)),1.,.5)*np.minimum(1,x/.25),.018,p)
-M=bus(music); M[:,(TT>21.6)&(TT<24.0)]*=.0
+    sneak(26.0,36,[],1); sneak(28,40,RIF3,2); sneak(30,35,[(0,71),(3,69),(6,67),(8,66),(10,67),(12,71)],2); sneak(32,40,[(0,76),(3,71)],2,4)
+    held(32.75,10)
+M=bus(music); M[:,(TT>29.6)&(TT<32.0)]*=.0
 M=eq(M,lambda F:(F**2/(F**2+34**2))/np.sqrt(1+(F/7600)**4)*bell(F,2600,-2.,.8))
 # ------------------------------------------------ everything you can touch
 def shot(t,g):                                                                                                               # far away: a dull crack and the valley answering
@@ -63,18 +79,36 @@ def rip(t,n,d,g,p=0):
     add(t,nz_(d+.05,900,5200)*np.linspace(1,0,int((d+.05)*SR))**1.5,g*.35,p)
 def creak(t,d,f0,f1,g,p=0): x=synth.T(d); u=x/d; f=f0*(f1/f0)**u*(1+.05*np.sin(2*np.pi*13*x)); q=ph(f,d)%1; add(t,eq(np.r_[np.where(q<.16,1.,-.19)*(.5+.5*rng.uniform(0,1,len(x))),np.zeros(N-len(x))],lambda F:bell(F,1100,9,1.2)/np.sqrt(1+(F/3800)**4)*(F**2/(F**2+300**2)))[:len(x)]*np.sin(np.pi*np.minimum(1,u*1.02))**.6,g,p)
 def twang(t,f,g,p): x=synth.T(.35); add(t,np.sin(2*np.pi*ph(f*(1+.5*np.exp(-x*40)),.35)+2.*np.sin(2*np.pi*ph(f*2.01,.35))*np.exp(-x*18))*np.exp(-x*13),g,p); add(t,nz_(.02,2500,9000)*np.exp(-TT[:int(.02*SR)]*220),g*3.2,p)
+def splat(t,n,d,g):                                                                                                         # wet, comic, not real
+    for k in range(n): u=rng.uniform(0,1); f=rng.uniform(260,620); dd=rng.uniform(.04,.08); x=synth.T(dd); add(t+d*u,(np.sin(2*np.pi*ph(f*(1-.5*x/dd),dd))+.5*nz_(dd,300,1500))*np.sin(np.pi*x/dd)**2,g*(1-.5*u),rng.uniform(-.5,.5))
+def clank(t,g,k=0,pan=.3): ring(t,[(410+22*k,.10,1),(1130+60*k,.07,.7),(1940+90*k,.05,.5),(3260,.03,.3)],g*.30,pan); add(t,nz_(.05,200,2600)*np.exp(-TT[:int(.05*SR)]*80),g*.7,pan); x=synth.T(.18); add(t,np.sin(2*np.pi*ph(52+70*np.exp(-x*40),.18))*np.exp(-x*20),g*.5,pan)
 def sfx():
-    whistle(0,1.5,1500,1350,.34,.42); whistle(30.5,1.5,1900,1500,.02,.34)
-    x=synth.T(.5); add(1.5,pulse(300*np.exp(x*3.4),.5,.5)*(.5+.5*np.sign(np.sin(2*np.pi*26*x)))*np.minimum(1,(.5-x)/.05),.06); add(1.5,nz_(.5,500,5000)*np.sin(np.pi*x/.5),.45)          # the film runs back
-    shot(1.98,.5); whistle(2.3,1.7,2300,1500,.03,.5)
-    rip(4.,7,.16,.55,-.1); x=synth.T(.10); add(4.,np.sin(2*np.pi*ph(190*np.exp(-x*18)+60,.10))*np.exp(-x*30),.35); rip(4.42,4,.08,.28,.3); whistle(4.45,.9,1500,800,.4,.02,0,.7)
-    add(5.05,nz_(.45,300,3000)*np.linspace(0,1,int(.45*SR))**2.5,.6); whistle(5.5,.75,1100,1000,.2,.42)
+    at(0); whistle(0,2.,1900,1450,.30,.55); rip(2.,5,.1,.4); x=synth.T(.10); add(2.,np.sin(2*np.pi*ph(190*np.exp(-x*18)+60,.10))*np.exp(-x*30),.4); add(2.1,nz_(.4,300,3000)*np.linspace(0,1,int(.4*SR))**2.5,.6)
+    at(-3); whistle(5.5,.75,1100,1000,.2,.42)
     creak(6.0,.26,240,420,.10); rip(6.28,3,.07,.75); [twang(6.28+.03*k,1500+260*k,.05,(-.3,.3,0)[k]) for k in range(3)]; whistle(6.45,1.5,1000,760,.42,.16,-.2,.6)           # three thin snaps, and gone
+    at(0); rip(5.,4,.08,.35,.3); x=synth.T(.2); add(5.,np.sin(2*np.pi*ph(150*np.exp(-x*14)+50,.2))*np.exp(-x*16),.8); splat(5.0,34,1.3,.20); whistle(5.05,.7,1500,800,.4,.02,.2,.8); add(5.0,nz_(1.2,500,2600)*np.exp(-synth.T(1.2)*3)*(.6+.4*np.sin(2*np.pi*9*synth.T(1.2))),.16)
+    x=synth.T(.7); add(5.6,np.sin(2*np.pi*ph(620*(1-.62*x/.7),.7))*np.sin(np.pi*x/.7)**.6,.11)                                     # slide whistle down
+    x=synth.T(.5); add(6.3,np.sin(2*np.pi*ph(44+80*np.exp(-x*20),.5))*np.exp(-x*9),1.25); add(6.3,nz_(.16,150,1600)*np.exp(-TT[:int(.16*SR)]*26),1.1); x=synth.T(.2); add(6.56,np.sin(2*np.pi*ph(48+40*np.exp(-x*20),.2))*np.exp(-x*18),.45)
+    for k in range(3): x=synth.T(.13); add(6.72+k*.16,np.sin(2*np.pi*ph((2500+300*(k%2))*(1+.05*np.sin(2*np.pi*30*x)),.13))*np.sin(np.pi*x/.13),.06,(-.3,.3)[k%2])      # dizzy birds
+    x=synth.T(1.); add(7.25,pulse(240*np.exp(x*2.4)*(1+.10*np.sign(np.sin(2*np.pi*11*x))),1.,.5)*(.5+.5*np.sign(np.sin(2*np.pi*23*x)))*np.minimum(1,(1.-x)/.05),.075); add(7.25,nz_(1.,500,5200)*(.5+.5*np.sin(2*np.pi*17*x))*(x**.5),.5)           # the film runs back
+    add(8.3,nz_(.45,300,2600)*np.linspace(0,1,int(.45*SR))**2,.45); add(8.75,nz_(.10,200,2400)*np.exp(-TT[:int(.1*SR)]*40),1.1); x=synth.T(.3); add(8.75,np.sin(2*np.pi*ph(60+70*np.exp(-x*25),.3))*np.exp(-x*13),.9); ring(8.77,[(1400,.02,1),(2600,.015,.7)],.22); rip(8.9,6,.14,.16,.2)        # vest on, velcro
+    shot(9.1,.45); at(1)
     whistle(8,1.97,1700,2100,.10,.60)
     x=synth.T(.5); add(10,np.sin(2*np.pi*ph(62+80*np.exp(-x*22),.5))*np.exp(-x*9),.9); add(10,nz_(.12,300,2400)*np.exp(-TT[:int(.12*SR)]*40),.9); x=synth.T(.9); add(10.03,np.sin(2*np.pi*ph(150+60*np.sin(2*np.pi*(3.2+2*x)*x)*np.exp(-x*2.5),.9))*np.exp(-x*3.6),.34)       # trampoline
     creak(10.05,.8,90,170,.16,-.2); add(11.05,nz_(.45,300,3000)*np.linspace(0,1,int(.45*SR))**2.5,.6); add(11.5,np.sin(2*np.pi*55*synth.T(.4))*np.exp(-synth.T(.4)*10),.5)
     for i in range(N_): add(11.6+i*S16,nz_(.06,1800,6500)*np.exp(-TT[:int(.06*SR)]*60),.30,-.5+i/17)                              # sheets leafing apart
-    whistle(13.2,.8,900,1000,.05,.4)
+    at(0); add(14.95,nz_(.55,300,3200)*np.linspace(0,1,int(.55*SR))**2.5,.55)
+    for k,p in enumerate(PL):
+        clank(p+.14,.85,k,.4); creak(p+.16,.22,140+14*k,190+14*k,.05,.4)
+        if k<2: clank(p+.14,.85,k,-.4); creak(p+.15,.30,230+80*k,330+120*k,.12,-.4)
+    rip(SNP-.10,5,.10,.5,-.4); twang(SNP,520,.35,-.4); add(SNP,nz_(.05,800,6000)*np.exp(-TT[:int(.05*SR)]*80),.9,-.4)
+    for t,g in ((17.5,.8),(17.62,.4)): clank(t,g,-2,-.5)
+    x=synth.T(.9); add(17.6,np.sin(2*np.pi*ph(196+1.5*np.sin(2*np.pi*6*x),.9))*np.sin(np.pi*x/.9)*.5,.09,.4)                         # the gold one only hums
+    add(18.55,nz_(.45,400,4200)*np.linspace(0,1,int(.45*SR))**2,.5)
+    for k in range(9): u=k/9; add(20.+u*1.0,nz_(.16,700,3600)*np.sin(np.pi*np.linspace(0,1,int(.16*SR))),.24*(1-.5*u),-.5)                # fibres slide apart
+    for t in (20.,20.5,21.,21.5):
+        x=synth.T(.45); add(t,sum(np.sin(2*np.pi*f*x)*np.exp(-x*(7+k*3))/(k+1) for k,f in enumerate((1318,1976,2637,3951))),.085,.45); kick(t,.45)
+    at(8); [rip(14+(i*9+5)/190,2,.03,.30,-.3) for i in range(N_)]; whistle(14.95,.5,900,600,.4,.02,-.3,.7)                          # eighteen cotton sheets, one zip
     for k,h in enumerate(BEATS):                                                                                              # sheet by sheet
         g=.95-.045*k; d=.10+.012*k; add(h,nz_(d,250,1900)*np.exp(-TT[:int(d*SR)]*30),g); k<7 and rip(h+.01,3,.05,.42,(-.2,.2)[k%2])
         gap=(BEATS[k+1] if k<11 else STOP)-h; L_=min(gap*.95,1.9); x=synth.T(L_); add(h+.03,nz_(L_,1100,4200)*(x/L_*np.exp(1-x/L_*1.0))*(.55+.45*np.sin(2*np.pi*ph(np.linspace(46-2.4*k,15,len(x)),L_)))*np.minimum(1,(L_-x)/.04),.20+.022*k,(-.3,.3)[k%2])      # rubbing, slower each time
@@ -90,11 +124,13 @@ def sfx():
     for a_,d,lo,hi,g,up in ((26.08,.36,900,3200,.20,1),(26.5,1.45,380,1700,.62,0)):                                              # in … and out
         x=synth.T(d); u=x/d; e=np.sin(np.pi*u**(.8 if up else .45))**1.2; y=nz_(d,lo,hi); y2=nz_(d,200,800); add(a_,(y*(1-.5*u*(1-up))+.8*y2*u*(1-up))*e,g); up or add(a_,pulse(112*(1-.22*u),d,.5)*e*.5,.035)
     for k,m in enumerate((76,83,88)): note(28.2+k*.05,m,.5,.045,.5,(-.3,.3)[k%2],5)
-    shot(30.42,.34)
+    add(30.95,nz_(.5,350,3000)*np.sin(np.pi*np.linspace(0,1,int(.5*SR)))**1.3,.5); rip(30.72,6,.16,.2,-.2); add(31.4,nz_(.25,800,4000)*np.linspace(1,0,int(.25*SR))**2,.2,.3)      # vest off
+    shot(32.45,.5); whistle(32.75,1.25,2200,1900,.03,.30); at(0)
 F=bus(sfx); F=eq(F,lambda Q:(Q**2/(Q**2+32**2))*shelf(Q,8500,-3))
-rm=lambda z,a,b:np.sqrt(np.mean(z[:,int(a*SR):int(b*SR)]**2)); M*=db(-20)/rm(M,2,10); F*=db(-19)/rm(F,14,21.5)
-duck=np.interp(TT,[0,5.4,5.6,7.9,8.1,11.4,11.6,13.9,14.1,21.6,26,26.4,27.6,28,40],[1,1,.8,.8,1,1,1.25,1.25,.8,.55,1,.6,.6,1.15,1.15]); amb=eq(rng.standard_normal((2,N)),lambda Q:1/(1+(Q/500)**2)*(Q>60)); amb*=db(-54)/rm(amb,0,32)
-y=M*duck+F+amb; g=db(-16)/rm(y,1,21); q=db(4.5*np.interp(TT,[0,STOP-.004,STOP-.001,STOP+.3,STOP+.6,40],[1,1,0,0,1,1])); y=limit(y*g*q,db(-1.3))/q; y=limit(y,db(-1.3)); y[:,:120]*=np.linspace(0,1,120); y[:,-240:]*=np.linspace(1,0,240)
+rm=lambda z,a,b:np.sqrt(np.mean(z[:,int(a*SR):int(b*SR)]**2)); M*=db(-20.5)/rm(M,36,38.4); F*=db(-19)/rm(F,22,29.5)
+duck=np.interp(TT,[0,2.4,2.6,4.9,5.1,12.4,12.6,14.9,15.5,21.9,22.1,29.6,34,34.4,35.6,36,50],[1,1,.8,.8,1,1,1.25,1.25,1.1,1.1,.8,.55,1,.6,.6,1.15,1.15]); amb=eq(rng.standard_normal((2,N)),lambda Q:1/(1+(Q/500)**2)*(Q>60)); amb*=db(-54)/rm(amb,0,42)
+F*=np.interp(TT,[0,4.98,5,7.2,7.25,15.9,16,18.5,18.6,50],[1,1,.58,.58,1,1,.60,.60,1,1]); duck*=np.interp(TT,[0,12.4,12.6,14.9,15.2,18.9,19,21.5,21.6,40.6,40.8,50],[1.15,1,1.9,1.9,1,1,2.2,2.2,1,1,1.5,1.5])
+y=M*duck+F+amb; g=db(-16)/rm(y,1,29); q=db(4.5*np.interp(TT,[0,STOP+7.996,STOP+7.999,STOP+8.3,STOP+8.6,50],[1,1,0,0,1,1])); y=limit(y*g*q,db(-1.3))/q; y=limit(y,db(-1.3)); y[:,:120]*=np.linspace(0,1,120); y[:,-240:]*=np.linspace(1,0,240)
 if len(sys.argv)>2:
-    r=lambda z,a,b:round(20*np.log10(rm(z*g,a,b)+1e-9),1); print("music|cloth dB:",*[f"{n} {r(M*duck,a,b)}|{r(F,a,b)}" for n,a,b in (("hook",0,1.4),("shirt",2,3.9),("rip",4,4.3),("cotton",5.6,7.9),("man",8,9.9),("sheets",11.6,13.8),("fast hits",14,16),("slow hits",18,21.5),("STOP",22,22.15),("heart",22.5,23.1),("breath",26.5,27.6),("thumb",28.2,30),("end",31,32))])
+    r=lambda z,a,b:round(20*np.log10(rm(z*g,a,b)+1e-9),1); print("music|cloth dB:",*[f"{n} {r(M*duck,a,b)}|{r(F,a,b)}" for n,a,b in (("hook",0,1.9),("cotton",2.6,4.9),("fall",5,7.2),("rewind",7.3,8.2),("man",9,11),("sheets",12.6,14.8),("weights",16,18.5),("chains",19,21.5),("duel",22,23.5),("slow",26,29.5),("STOP",30,30.15),("breath",34.5,35.6),("thumb",36.2,38),("off",38.6,40),("end",40.8,42))])
 wave_out(sys.argv[1],y)

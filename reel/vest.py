@@ -1,10 +1,11 @@
-"""Why a soft vest stops a bullet and a T-shirt does not. 32 s, no text. 120 BPM: 1 bar = 2 s.
-One row in one room: T-shirt on a stand (x=0), man in a vest (x=420), one bullet. Hook = the vest shot; the film then rewinds to the shirt.
-Inside views share one scale and one bullet, so the two fabrics can be compared by eye. Cotton: three yarns snap, the rest never move.
-Aramid: 18 sheets; the first 7 are holed, the other 11 hold, stretch into a widening cone, rub, and flatten the bullet until it stops."""
+"""Why a soft vest stops a bullet and a T-shirt does not. 42 s, no text. 120 BPM: 1 bar = 2 s.
+Man in a T-shirt is hit and falls; time runs back; a vest drops on him; same bullet again. Before the long look inside the vest, two controls show
+that it is the MATERIAL, not the number of sheets: one yarn against one yarn under equal weights (and why: short tangled fibres slide apart,
+long straight chains are locked together by cross-bonds), then 18 sheets of cotton against 18 of aramid with two identical bullets.
+Scenes keep their own inner clocks; draw() maps film time T to them: cotton t=T+3, man with vest t=T-1, vest from T=22 and the ending t=T-8."""
 from nozzle import *
 from nozzle import E_
-SHOTS=[(0,32)]; IY=272.; XS,XB=-36.,44.; XM=375.; MX=420.; LG,RED=14,15; S_IN0,S_IN1,HITS,V_IN0,V_IN1,STOP,REB=5.5,8.,10.,11.5,24.,22.,23.2
+SHOTS=[(0,42)]; IY=272.; XS,XB=-36.,44.; XM=375.; MX=420.; LG,RED=14,15; S_IN0,S_IN1,HITS,V_IN0,V_IN1,STOP,REB=5.5,8.,10.,11.5,24.,22.,23.2
 N_,SPC,NBRK=18,9.,7
 VN=[(11.5,-64),(13.7,-48),(14,0),(14.25,9),(14.5,18),(14.75,27),(15,36),(15.5,46),(16,58),(16.5,70),(17,80),(18,93),(19,104),(20,111),(22,118)]; BEATS=[14,14.25,14.5,14.75,15,15.5,16,16.5,17,18,19,20]
 def vnose(t):
@@ -57,15 +58,15 @@ def nose(t):
     if t<5.5: return track(t,K_,False)[0]
     if t<HITS: return track(t,[(8,XM-175),(9.3,XM-40),(HITS,XM)],False)[0]
     if t<V_IN0: return XM+dent(t)
-    return track(t,[(30.45,XM-260),(31.1,XM-82),(32,XM-64)],False)[0]
+    return track(t,[(32.8,XM-260),(33.5,XM-82),(34,XM-64)],False)[0]
 def dent(t):
     if HITS<=t<V_IN0+.1: q=t-HITS; return 34*(1-math.exp(-q*8)*math.cos(q*17))+1.5*math.sin(q*30)*math.exp(-q*2)
-    if V_IN1-.1<=t<29.6: return 15+5*math.exp(-max(0,t-24)*5)*math.cos((t-24)*30)
+    if V_IN1-.1<=t<31.: return 15+5*math.exp(-max(0,t-24)*5)*math.cos((t-24)*30)
     return 0.
 def room(v):
-    c=v.c; X,Y=v.X,v.Y; w=sum(np.exp(-((X-x)/105)**2-((Y-205)/165)**2) for x in (8,428)); n=noise(X*.7+900,Y*.7+900,34,6); c.a=flat(.10+.74*w+(n-.5)*.22,[1,2,2,2,6,7,8],.5); c._im()
+    c=v.c; X,Y=v.X,v.Y; w=np.exp(-((X-428)/105)**2-((Y-205)/165)**2)+.8*np.exp(-((X-650)/120)**2-((Y-330)/130)**2); n=noise(X*.7+900,Y*.7+900,34,6); c.a=flat(.10+.74*w+(n-.5)*.22,[1,2,2,2,6,7,8],.5); c._im()
     c.put((np.abs(((X+35)%70)-35)>34.2)&(Y<428),12); c.put((np.abs(Y-60)<1)&(Y<428),12); c.put((Y<428)&(Y>392),12); c.put((np.abs(Y-392)<1.2),11)
-    for x0 in (8,428):                                                                     # lamp and its beam
+    for x0 in (428,):                                                                     # lamp and its beam
         b=(np.abs(X-x0)<22+(Y-20)*.34)&(Y>20)&(Y<428); c.put(b&(BAY<.13),8); m=v.poly([(x0-30,2),(x0+30,2),(x0+22,20),(x0-22,20)]); c.put(m,4); c.put(edge(m),K); q=v.rect(x0-20,18,x0+20,23); c.put(q,LG); v.line([(x0,-90),(x0,2)],3,4)
     fl=Y>=428; c.put(fl,flat(.5+.5*w+(noise(X*.5+900,Y*3+900,20,3)-.5)*.5-(Y-428)/200,[1,1,4,3],.4)); c.put(np.abs(Y-428)<1.2,K)
 def shade(v,m,val,cols,line=K): v.c.put(m,flat(val,cols,.3)); v.c.put(edge(m),line)
@@ -89,42 +90,72 @@ def handup(v,x,y,s):
     c=v.c; z=v.z
     for k in range(4): a=-1.57+s*(k-1.3)*.27; l=[v.p(x+s*4.2*(k-1.5),y-5),v.p(x+s*4.2*(k-1.5)+14*math.cos(a),y-5+15*math.sin(a))]; shape(c,mline(l,3.1*z),.9-(v.Y-y+20)/60,SK)
     l=[v.p(x-s*6,y+2),v.p(x-s*15,y-4)]; shape(c,mline(l,3.1*z),.8+0*XX,SK); a=v.p(x,y); shape(c,ell(a[0],a[1],9.5*z,10*z),.9-(v.Y-y+10)/50,SK)
-LH=[(0,-84,198),(1.5,-84,198),(8.5,-58,318),(9.0,-84,198),(25.5,-84,198),(26.0,-42,266),(30.55,-42,266),(30.95,-84,198),(32,-84,198)]; RH=[(0,84,198),(1.5,84,198),(8.5,62,320),(9.0,84,198),(25.4,84,198),(25.9,62,320),(27.95,62,320),(28.2,72,236),(30.2,72,236),(30.55,62,320),(30.95,84,198),(32,84,198)]
-def man_(v,t):
-    c=v.c; z=v.z; X,Y=v.X,v.Y; x0=MX; scared=t<2 or 8.6<t<24.9 or t>30.7; tr=.8*math.sin(t*math.pi*16) if scared else 0
-    lean=track(t,[(0,7),(1.5,9),(8.6,0),(9.2,7),(10,9),(10.12,15),(10.6,11),(24.9,9),(25.6,0),(30.6,0),(31.1,7),(32,7)])[0]; br=1.3*math.sin(t*math.pi*.75); 
-    if 26.1<t<28.4: br=-4*ease((t-26.1)/.35)*(1-ease((t-26.6)/.9))+2.5*ease((t-26.9)/.6)*(1-ease((t-28)/.3))
-    sh=(((X-x0)/62)**2+((Y-438)/8)**2)<1; c.put(sh&(BAY<.75),K); nav=[1,4,4,3]
-    for s in (-1,1): l=[v.p(x0+s*19,330),v.p(x0+s*22,380),v.p(x0+s*23,425)]; limb(c,l,21*z,nav); m=v.poly([(x0+s*23-24,426),(x0+s*23-4,418),(x0+s*23+13,420),(x0+s*23+14,437),(x0+s*23-27,437)],4); shade(v,m,.8-(Y-418)/30,[K,12,11])
-    lx_,ly_=track(t,LH); rx_,ry_=track(t,RH); T=[1,5,5,5,13]; lx_+=tr; rx_-=tr
-    a,h=(x0+44,206+br),(x0+rx_,ry_); el=((a[0]+h[0])/2+(26 if ry_<260 else 12),(a[1]+h[1])/2+(30 if ry_<260 else 0)); limb(c,[v.p(*a),v.p(*el),v.p(*h)],15*z,T)
-    tor=v.poly([(x0-26,188+br),(x0-46,200+br),(x0-50,226+br),(x0-45,IY),(x0-42,345),(x0+44,345),(x0+46,IY),(x0+52,226+br),(x0+48,200+br),(x0+26,188+br)],4); shade(v,tor,.85-(X-x0+50)/150,T)
-    nk=v.poly([(x0-16+lean*.5,172),(x0+16+lean*.5,172),(x0+18,200+br),(x0-18,200+br)]); shade(v,nk,.5+0*X,SK)
-    ve=v.poly([(x0-34,192+br),(x0-20,191+br),(x0-15,208+br),(x0+15,208+br),(x0+20,191+br),(x0+34,192+br),(x0+38,222+br),(x0+49,232+br),(x0+49,338),(x0-47,338),(x0-48,232+br),(x0-41,222+br)],3)
-    shade(v,ve,.92-(X-x0+48)/150+(noise(X*1.5+300,Y*1.5+300,22,5)-.5)*.16,[1,4,4,3,3,13]); wb=ve&(Y>228)&(Y<324); r_=(Y-228)%19; c.put(wb&(r_<1.1),K); c.put(wb&(r_>1.1)&(r_<2.4),13); c.put(wb&(r_>7.8)&(r_<8.8),1); c.put(wb&(((X-x0+48)%16)<1.1)&(r_>1)&(r_<8),1)
-    q=ve&(Y>324); c.put(q,4); c.put(ve&(np.abs(Y-324)<.9),K)
+LH=[(7.25,-84,198),(7.8,-84,198),(8.1,-58,318),(8.5,-58,318),(9.0,-84,198),(25.5,-84,198),(26.0,-42,266),(30.3,-42,266),(30.75,-40,214),(31.0,-40,214),(31.3,-82,150),(31.5,-82,150),(31.9,-58,318),(32.65,-58,318),(33.0,-84,198),(34,-84,198)]
+RH=[(7.25,84,198),(7.8,84,198),(8.1,62,320),(8.5,62,320),(9.0,84,198),(25.4,84,198),(25.9,62,320),(27.95,62,320),(28.2,72,236),(30.2,72,236),(30.75,42,214),(31.0,42,214),(31.3,82,150),(31.5,82,150),(31.9,62,320),(32.65,62,320),(33.0,84,198),(34,84,198)]
+LEAN=[(7.25,0),(8.6,0),(9.2,7),(10,9),(10.12,15),(10.6,11),(24.9,9),(25.6,0),(32.65,0),(33.1,7),(34,7)]
+def vesty(t):
+    """Height of the vest above its place; None = not wearing one."""
+    if 7.3<t<7.75: return -330*(1-((t-7.3)/.45)**2)
+    if 7.75<=t<31.: return 7*math.exp(-(t-7.75)*9)*math.sin((t-7.75)*32) if t<8.6 else 0.
+    if 31.<=t<31.55: return -360*((t-31)/.55)**1.7
+    return None
+def pose(t):
+    """Man in the vest scenes, by inner clock."""
+    if t<7.75: f=("norm","none",(0,-7))
+    elif t<8.15: f=("norm","none",(0,8))
+    elif t<8.6: f=("norm","smile",(0,0))
+    elif t<9.75: f=("wide","o" if t<9.1 else "scream",(-6,5))
+    elif t<24.95: f=("shut","teeth",(0,0))
+    elif t<26.05: f=("norm","none",(-5,5)) if t<25.3 else ("wide","o",(-5,7))
+    elif t<27.7: f=("bliss","none" if t<26.5 else "o",(0,0))
+    elif t<30.5: f=("bliss" if 29<t<29.15 else "norm","smile",(0,0))
+    elif t<31.5: f=("norm","none",(0,-6))
+    elif t<32.6: f=("bliss" if 32<t<32.15 else "norm","smile",(0,0))
+    else: f=("wide","scream" if t<33.4 else "wob",(-6,6))
+    return dict(L=track(t,LH),R=track(t,RH),lean=track(t,LEAN)[0],face=f,scared=8.6<t<24.9 or t>32.65,vy=vesty(t),dent=dent(t),stain=0.)
+def pose0(w):
+    """Man in the bare T-shirt: waiting, hit, falling."""
+    if w<5: return dict(L=(-84,198),R=(84,198),lean=7+w,face=("wide","wob" if w<1.5 else "scream",(-6,6)),scared=True,vy=None,dent=dent0(w),stain=0.)
+    k=ease((w-5)/.3); return dict(L=(-84+44*k,198+70*k),R=(84-10*k,198-20*k+60*ease((w-5.6)/.6)),lean=9+6*k,face=("wide","scream",(-4,6)) if w<5.25 else ("shut","o",(0,0)),scared=False,vy=None,dent=0.,stain=min(1,(w-5)/1.2)+.02)
+dent0=lambda w:8*(1-math.exp(-(w-2)*12)) if 2<=w<3 else 0.
+def vest_on(v,x0,br,dy,hit=False):
+    """The vest itself, dy above its place."""
+    c=v.c; X,Y=v.X,v.Y; Yv=Y-dy
+    ve=v.poly([(x0-34,192+br),(x0-20,191+br),(x0-15,208+br),(x0+15,208+br),(x0+20,191+br),(x0+34,192+br),(x0+38,222+br),(x0+49,232+br),(x0+49,338+dy),(x0-47,338+dy),(x0-48,232+br),(x0-41,222+br)],3)
+    shade(v,ve,.92-(X-x0+48)/150+(noise(X*1.5+300,Y*1.5+300,22,5)-.5)*.16,[1,4,4,3,3,13]); wb=ve&(Yv>228)&(Yv<324); r_=(Yv-228)%19; c.put(wb&(r_<1.1),K); c.put(wb&(r_>1.1)&(r_<2.4),13); c.put(wb&(r_>7.8)&(r_<8.8),1); c.put(wb&(((X-x0+48)%16)<1.1)&(r_>1)&(r_<8),1)
+    q=ve&(Yv>324); c.put(q,4); c.put(ve&(np.abs(Yv-324)<.9),K)
     for s in (-1,1): m=v.poly([(x0+s*27-7,196+br),(x0+s*27+7,196+br),(x0+s*28+7,214+br),(x0+s*28-7,214+br)]); shade(v,m,.5+0*X,[1,4]); 
-    A_=dent(t)
+    if hit and abs(dy)>2: h_=((X-XM-14)/4)**2+((Yv-IY)/7)**2; c.put(h_<1.9,K); c.put(h_<.9,GLD)
+def sleeve(v,a,el,T): m=(a[0]+(el[0]-a[0])*.72,a[1]+(el[1]-a[1])*.72); limb(v.c,[v.p(*a),v.p(*m)],20*v.z,T)
+def man_(v,t,q_,shadow=True):
+    c=v.c; z=v.z; X,Y=v.X,v.Y; x0=MX; scared=q_["scared"]; tr=.8*math.sin(t*math.pi*16) if scared else 0
+    lean=q_["lean"]; br=1.3*math.sin(t*math.pi*.5); vy=q_["vy"]
+    if 26.1<t<28.4: br=-4*ease((t-26.1)/.35)*(1-ease((t-26.6)/.9))+2.5*ease((t-26.9)/.6)*(1-ease((t-28)/.3))
+    sh=(((X-x0)/62)**2+((Y-438)/8)**2)<1; shadow and c.put(sh&(BAY<.75),K); nav=[1,4,4,3]
+    for s in (-1,1): l=[v.p(x0+s*19,330),v.p(x0+s*22,380),v.p(x0+s*23,425)]; limb(c,l,21*z,nav); m=v.poly([(x0+s*23-24,426),(x0+s*23-4,418),(x0+s*23+13,420),(x0+s*23+14,437),(x0+s*23-27,437)],4); shade(v,m,.8-(Y-418)/30,[K,12,11])
+    lx_,ly_=q_["L"]; rx_,ry_=q_["R"]; T=[3,13,CRM,CRM,CRM]; lx_+=tr; rx_-=tr
+    a,h=(x0+44,206+br),(x0+rx_,ry_); el=((a[0]+h[0])/2+(26 if ry_<260 else 12),(a[1]+h[1])/2+(30 if ry_<260 else 0)); limb(c,[v.p(*a),v.p(*el),v.p(*h)],13*z,SK); sleeve(v,a,el,T)
+    tor=v.poly([(x0-26,188+br),(x0-46,200+br),(x0-50,226+br),(x0-45,IY),(x0-42,345),(x0+44,345),(x0+46,IY),(x0+52,226+br),(x0+48,200+br),(x0+26,188+br)],4); shade(v,tor,.97-(X-x0+50)/190+(noise(X*1.4+700,Y*.7+700,24,8)-.5)*.34,T); q=v.poly([(x0-17,193+br),(x0+17,193+br),(x0+12,206+br),(x0,211+br),(x0-12,206+br)],3)
+    nk=v.poly([(x0-16+lean*.5,172),(x0+16+lean*.5,172),(x0+18,200+br),(x0-18,200+br)]); shade(v,nk,.5+0*X,SK)
+    g_=q_["stain"]
+    if g_>0:
+        rr=np.hypot((X-XM-7)/(5+20*g_),(Y-IY-10*g_)/(7+30*g_)); wob2=.16*np.sin(np.arctan2(Y-IY,X-XM)*5+1); c.put(tor&(rr+wob2<1),RED); c.put(tor&(rr+wob2<1)&(rr>.72)&(BAY<.5),2); hh=np.hypot((X-XM-4)/4.4,(Y-IY)/6.4); c.put(hh<1,K)
+    def put_vest(): vest_on(v,x0,br+(vy or 0),vy or 0,abs(q_["dent"])>10 and t>20)
+    if vy is not None and vy>-25: put_vest()
+    A_=q_["dent"]*(1 if vy is None or vy>-3 else 0)
     if abs(A_)>.3:                                                                          # the fabric goes in like a trampoline
-        sg=27 if t<V_IN1-.2 else 17; xl=XM; ry=(Y-IY)/sg; fx=np.clip(1-(X-xl-A_)/(78),0,1); rp=np.hypot((X-xl)*.8,Y-IY); wob_=(2.6*math.exp(-(t-HITS)*2.4)*np.sin(rp/5.5-(t-HITS)*26)*np.exp(-rp/70)) if HITS<t<V_IN0 else 0
+        sg=(27 if t<V_IN1-.2 else 17) if vy is not None else 15; xl=XM; ry=(Y-IY)/sg; fx=np.clip(1-(X-xl-A_)/(78),0,1); rp=np.hypot((X-xl)*.8,Y-IY); wob_=((2.6 if vy is not None else 0)*math.exp(-(t-HITS)*2.4)*np.sin(rp/5.5-(t-HITS)*26)*np.exp(-rp/70)) if HITS<t<V_IN0 else 0
         D_=A_*np.exp(-np.abs(ry)**1.5)*np.where(X<xl+A_,1,fx**1.6)+wob_*(X<x0+48); D_=np.where((X>xl-12)&(X<x0+50)&(np.abs(Y-IY)<95),D_,0); src=c.arr(); rows=YY.astype(int); cols=(XX-D_*z).round().clip(0,W-1).astype(int); c.a=src[rows,cols].copy(); c._im(); d=c.d
-        near=(X>xl+A_*np.exp(-np.abs(ry)**1.5))&(X<xl+A_+46)&(np.abs(Y-IY)<sg*1.5); val=np.exp(-(((X-xl-A_)/(10+A_*.5))**2)-((Y-IY)/(sg*.75))**2); c.put(near&(BAY<val*.8),K)
-        if t>=V_IN1-.2: h_=(((X-xl-A_-2)/4)**2+((Y-IY)/7)**2); c.put((h_<1.9),K); c.put(h_<.9,GLD); c.put((h_<.9)&((Y.astype(int)%3)==0),11); [v.line([(xl+A_+1,IY+e*7),(xl+A_-4,IY+e*9+j*2)],.9,LG,None) for e in (-1,1) for j in (-1,1)]
+        near=(X>xl+A_*np.exp(-np.abs(ry)**1.5))&(X<xl+A_+46)&(np.abs(Y-IY)<sg*1.5); val=np.exp(-(((X-xl-A_)/(10+A_*.5))**2)-((Y-IY)/(sg*.75))**2); c.put(near&(BAY<val*(.8 if vy is not None else .35)),K)
+        if t>=V_IN1-.2 and vy is not None: h_=(((X-xl-A_-2)/4)**2+((Y-IY)/7)**2); c.put((h_<1.9),K); c.put(h_<.9,GLD); c.put((h_<.9)&((Y.astype(int)%3)==0),11); [v.line([(xl+A_+1,IY+e*7),(xl+A_-4,IY+e*9+j*2)],.9,LG,None) for e in (-1,1) for j in (-1,1)]
     hx,hy=x0-4+lean+tr*.6,134+br*.8; beat=int(t*8)
-    if t<1.75 or t>30.75: ey,mo,lk="wide","wob" if t<1.2 or t>31.3 else "scream",(-6,6)
-    elif t<8.55: ey,mo,lk="norm","none",(-4,2)
-    elif t<9.75: ey,mo,lk="wide","o" if t<9.1 else "scream",(-6,5)
-    elif t<11.6: ey,mo,lk="shut","teeth",(0,0)
-    elif t<24.95: ey,mo,lk="shut","teeth",(0,0)
-    elif t<26.05: ey,mo,lk=("norm","none",(-5,5)) if t<25.3 else ("wide","o",(-5,7))
-    elif t<27.7: ey,mo,lk="bliss","none" if t<26.5 else "o",(0,0)
-    elif t<30.5: ey,mo,lk="bliss" if 29<t<29.15 else "norm","smile",(0,0)
-    else: ey,mo,lk="norm","smile",(-6,2)
+    ey,mo,lk=q_["face"]
     face(c,*v.p(hx,hy),1.0*z,beat,ey,mo,lk,0)
+    if vy is not None and vy<=-25: put_vest()
     if scared:
         for k in range(3): u=(t*1.5+k/3)%1; x,y=hx+(44+16*u)*(1 if k%2 else -1),hy-38-16*math.sin(u*3.1)+14*u*u; v.dot(x,y,2.6*(1-u*.5),13); 
     # arms in front
-    a,h=(x0-42,206+br),(x0+lx_,ly_); up_=ly_<240; el=((a[0]+h[0])/2-(24 if up_ else 22),(a[1]+h[1])/2+(30 if up_ else 16)); limb(c,[v.p(*a),v.p(*el),v.p(*h)],15*z,T)
+    a,h=(x0-42,206+br),(x0+lx_,ly_); up_=ly_<240; el=((a[0]+h[0])/2-(24 if up_ else 22),(a[1]+h[1])/2+(30 if up_ else 16)); limb(c,[v.p(*a),v.p(*el),v.p(*h)],13*z,SK); sleeve(v,a,el,T)
     th=ease((t-28.05)/.15)*(1-ease((t-30.2)/.2))
     for x,y,s in ((x0+lx_,ly_,-1),(x0+rx_,ry_,1)):
         if y<225: handup(v,x,y,s)
@@ -142,15 +173,49 @@ def man_(v,t):
                 R_=(4+9*u)*(1-u*.35); X0,Y0=hx-12-62*u**.8,hy+42+10*math.sin(u*3+k)-6*u
                 for o,cc in ((1.6,13),(0,CRM)):
                     for px,py,w_ in ((-.8,.1,.6),(-.1,-.3,.75),(.7,.1,.6)): a_=v.p(X0+px*R_,Y0+py*R_); rr=w_*R_*z*(1 if u<.7 else (1-u)/.3)+o; c.d.ellipse((a_[0]-rr,a_[1]-rr,a_[0]+rr,a_[1]+rr),fill=cc)
+def rewind(T): u=(T-7.25); return 7.2-2.2*(u/.65) if u<.65 else 2.-1.9*(u-.65)/.35
+def fall(w): 
+    if w<5.45: return 0.
+    u=min(1,(w-5.45)/.85); return 90*u**2.2-(7*math.sin(min(1,(w-6.3)/.3)*math.pi) if w>6.3 else 0)
+def spurt(v,w):
+    """Comic-book blood: round pixels on ballistic paths."""
+    th=math.radians(fall(w))
+    for k in range(95):
+        e=5.0+1.35*((k*.618)%1)**1.3; q=w-e
+        if q<0: continue
+        te=math.radians(fall(e)); back=k%3==0; dx,dy=(48 if back else -45),IY-430; x0=MX+dx*math.cos(te)-dy*math.sin(te); y0=430-46*math.sin(te)+dx*math.sin(te)+dy*math.cos(te)
+        a=(-.55+1.0*((k*.377)%1))-te*.0; sp=150+170*((k*.77)%1); vx=sp*math.cos(a)*(1 if back else -1); vy=sp*math.sin(a)-60
+        if te>.9: vx,vy=(-70+140*((k*.377)%1)),-150-150*((k*.77)%1)
+        fy=432+9*((k*.29)%1); g=560; disc=vy*vy+2*g*(fy-y0); tl=(-vy+math.sqrt(max(0,disc)))/g; r_=2.2+2.6*((k*.53)%1)
+        if q<tl: v.dot(x0+vx*q,y0+vy*q+g/2*q*q,r_,RED,K if r_>3.2 else None)
+        else: X0=x0+vx*tl; v.c.put((((v.X-X0)/(r_*2.1))**2+((v.Y-fy)/(r_*.7))**2)<1,RED)
+def bare(w):
+    """The T-shirt take. w: story time (also runs backwards)."""
+    cam=track(w,[(0,385,240,1.),(2.,388,241,1.04),(2.18,388,241,1.06),(2.5,XM,IY,9.)]) if w<4 else track(w,[(5,425,248,1.08),(5.45,440,250,1.),(6.3,600,310,.72),(8,606,312,.73)])
+    if 6.3<w<6.7: cam=[cam[0],cam[1]+5*math.exp(-(w-6.3)*10)*math.sin((w-6.3)*70),cam[2]]
+    v=E_(w,*cam); room(v); c=v.c; th=math.radians(fall(w)); q_=pose0(w)
+    if w<5.45: man_(v,w,q_)
+    else:
+        u=E_(w,420,240,1.); u.c.a=np.full((H,W),255,np.uint8); u.c._im(); man_(u,w,q_,False); src=u.c.arr(); X,Y=v.X-MX,v.Y-430+46*math.sin(th); dx=X*math.cos(th)+Y*math.sin(th); dy=-X*math.sin(th)+Y*math.cos(th)
+        sx,sy=np.round(dx+135).astype(int),np.round(dy+430).astype(int); ok=(sx>=0)&(sx<W)&(sy>=0)&(sy<H); px=np.where(ok,src[sy.clip(0,H-1),sx.clip(0,W-1)],255); L_=150*math.sin(th); c.put((((v.X-MX-L_)/(62+L_*.9))**2+((v.Y-438)/8)**2<1)&(BAY<.75),K)
+        if w>6.35: g_=ease((w-6.35)/.9); c.put((((v.X-MX-165)/(20+62*g_))**2+((v.Y-440)/(3+6*g_))**2+.12*np.sin(v.X/7))<1,RED)
+        c.put(px<255,px.astype(np.uint8))
+    if w<2.5: bullet(v,XM-64+32*w if w<2 else XM+dent0(w),IY,BS); w<2 and wake(v,XM-64+32*w,IY,BS,.8)
+    if w>=5:
+        n=XM+118+(w-5)*360
+        if w<5.12: c.put((np.hypot((v.X-470)/16,(v.Y-IY)/13)+.3*np.sin(np.arctan2(v.Y-IY,v.X-470)*7)<1),RED)
+        bullet(v,n,IY,BS); wake(v,n,IY,BS); spurt(v,w)
+    if w>6.5:                                                                              # comic stars
+        for k in range(4): a=w*3+k*1.571; x,y=v.p(MX+300+34*math.cos(a),330+9*math.sin(a)); c.d.polygon([(x+(5 if j%2 else 2)*math.cos(j*.628-1.57),y+(5 if j%2 else 2)*math.sin(j*.628-1.57)) for j in range(1,11)],fill=LG)
+    return c
 def outside(t):
-    v=E_(t,*ocam(t)); room(v); c=v.c
-    if v.cx<250: tshirt(v,t)
-    if v.cx>150: man_(v,t)
-    n=nose(t); X=v.X
-    if t<1.96: bullet(v,n,IY,BS); t<1.5 and wake(v,n,IY,BS,.8)
-    elif 2.15<t<5.5: cl=(X<XS+1)|(X>XB+2) if t>4 else None; bullet(v,n,IY,BS,clip=cl); (t<4 or t>4.5) and wake(v,n,IY,BS,1. if t<4 else .6)
-    elif 8<=t<V_IN0: bullet(v,n,IY,BS,m=0 if t<HITS else .12*min(1,(t-HITS)*3)); t<HITS and wake(v,n,IY,BS)
-    elif t>30.45: bullet(v,n,IY,BS); wake(v,n,IY,BS,.8)
+    """Scenes with the vest, by inner clock: 7.25-11.5 and 24-34."""
+    cam=(385,240,1.) if t<8 or t>25 else ocam(t); 
+    if 8<=t<9 : u=1.; cam=(385,240,1.)
+    if 7.75<=t<8.05: cam=(385,240+4*math.exp(-(t-7.75)*12)*math.cos((t-7.75)*60),1.)
+    v=E_(t,*cam); room(v); c=v.c; man_(v,t,pose(t)); n=nose(t)
+    if 8.35<=t<V_IN0: bullet(v,n,IY,BS,m=0 if t<HITS else .12*min(1,(t-HITS)*3)); t<HITS and wake(v,n,IY,BS)
+    elif t>32.8: bullet(v,n,IY,BS); wake(v,n,IY,BS,.8)
     elif V_IN1<=t<30.4:                                                                     # it drops out, spent and flat
         q=t-24.15; x,y,a=XM+14,IY,0.
         if q>0:
@@ -167,10 +232,10 @@ def outside(t):
                 else: a=a
             y=min(y,gy); ro=max(0,t-29.2)**2*130; x-=ro; a-=ro/9*(1 if ro<400 else 1)
         bullet(v,x+12*math.cos(a),y+12*math.sin(a),BS,a,1.)
+    if 7.75<=t<8.05:                                                                       # the vest lands
+        q=(t-7.75)/.3; [v.line([(MX+s*(54+18*q),y),(MX+s*(66+34*q*1.2),y-4)],2.4*(1-q)+.6,LG if y!=270 else CRM,None) for s in (-1,1) for y in (215,270,325)]
     if HITS<=t<HITS+.35:
         q=(t-HITS)/.35; x,y=v.p(XM+6,IY); [c.d.arc((x-r,y-r,x+r,y+r),120,240,fill=CRM if k else LG,width=3) for k,r in enumerate((20+70*q,8+50*q))]
-    if 1.5<t<2.0:                                                                           # whip pan
-        sp=abs(ocam(t+.02)[0]-ocam(t-.02)[0])/.04/30*1.5; a=c.arr(); rows=YY.astype(int); c.a=a[rows,(XX+(BAY-.5)*sp).clip(0,W-1).astype(int)].copy(); c._im()
     return c
 
 # ---------------------------------------------------------------- inside the cloth
@@ -249,8 +314,8 @@ def cotton(t):
     k=ease((t-5.65)/.25)*(1-ease((t-7.45)/.2)); k>.05 and lens(v,t,"cotton",k); return c
 VCAM=[(11.5,66,0,1.02),(13.6,72,0,1.05),(14.1,40,0,1.22),(16,62,0,1.34),(18,84,0,1.42),(21.9,96,0,1.48),(22.,96,0,1.48),(22.5,126,0,1.08),(23.35,122,0,1.08),(24.,70,0,1.1)]
 SNAP=[(16.55,7,-1),(17.1,8,1),(18.05,7,1),(19.05,9,-1),(20.4,8,-1)]
-def vest(t):
-    cam=track(t,VCAM); jx=jy=0.
+def vest(t,cam=None):
+    cam=cam or track(t,VCAM); jx=jy=0.
     for h_ in BEATS:
         if h_<=t<h_+.25: q=1-(t-h_)/.25; jx+=q*q*2.4*math.sin(t*120); jy+=q*q*1.6*math.cos(t*140)
     if STOP<=t<STOP+.5: q=(1-(t-STOP)/.5)**2; jx+=q*7*math.sin(t*100); jy+=q*6*math.cos(t*130)
@@ -259,7 +324,7 @@ def vest(t):
     back=np.maximum(168.,P[-1]+9); ins=(X>first)&(X<back[:,None]); c.put(ins,12); c.put(ins&(noise(X+900,Y+900,14,4)>.56)&(BAY<.5),K)
     if heat>.02: g_=heat*np.exp(-np.hypot((X-nl-6)/46,Y/62)**1.3); c.put(ins&(BAY<g_*.9),2); c.put(ins&(BAY<g_*.75-.2),6); c.put(ins&(BAY<g_*.8-.45),RED)
     # body behind the vest: never touched
-    bt=1.6*max(0,math.sin(t*math.pi*4))**4; xb=214+bt; c.put(X>xb,5); c.put((X>xb)&(X<xb+2),13); c.put((X>xb)&(((Y+X*.3)%7)<1.2)&(X<xb+12),1); q=X>xb+12; c.put(q,flat(.9-(X-xb)/60+(noise(X+900,Y*.8+900,20,5)-.5)*.3,[6,7,8,8],.4)); c.put(np.abs(X-xb-12)<.8,K); c.put(np.abs(X-xb)<.7,K)
+    bt=1.6*max(0,math.sin(t*math.pi*4))**4; xb=214+bt; c.put(X>xb,13); c.put((X>xb)&(X<xb+3),CRM); c.put((X>xb)&(((Y+X*.3)%7)<1.2)&(X<xb+12),3); q=X>xb+12; c.put(q,flat(.9-(X-xb)/60+(noise(X+900,Y*.8+900,20,5)-.5)*.3,[6,7,8,8],.4)); c.put(np.abs(X-xb-12)<.8,K); c.put(np.abs(X-xb)<.7,K)
     bullet(v,bn,by,1.,0,m,hot=heat*.7 if t>15 else 0); (t<13.9) and wake(v,bn,0,1.,.55)
     if 14<t<STOP:                                                                          # slowing: the wake shortens with every sheet
         sp=float(np.interp(t,[14,16,18,20,22],[1,.6,.35,.15,0])); [v.line([(bn-72,k*7),(bn-72-70*sp*(.6+.4*((k*7+v.g)%3)/2),k*7)],1.5,CRM if k==0 else 13,None) for k in (-1,0,1) if sp>.05]
@@ -291,7 +356,117 @@ def vest(t):
     if STOP<=t<STOP+.5:
         q=t-STOP; x,y=v.p(118,0); [c.d.arc((x-r,y-r,x+r,y+r),-70,70,fill=CRM if k==0 else LG,width=max(1,round(5*(1-q*2)))) for k,r in enumerate((20+q*380,q*380-10)) if r>2]
         if q<.07: a=c.arr(); a[BAY<.3]=CRM; c.a=a; c._im()
-    k=ease((t-15.1)/.3)*(1-ease((t-22.3)/.3)); k>.05 and lens(v,t,"aramid",k); return c
-def draw(i,t):
-    c=cotton(t) if S_IN0<=t<S_IN1 else vest(t) if V_IN0<=t<V_IN1 else outside(t)
+    k=ease((t-16.3)/.3)*(1-ease((t-22.3)/.3)); k>.05 and lens(v,t,"aramid",k); return c
+# ---------------------------------------------------------------- the two controls
+TSH=[(-10,-20),(-24,-15),(-36,6),(-24,12),(-19,4),(-20,30),(20,30),(19,4),(24,12),(36,6),(24,-15),(10,-20),(0,-14)]
+VES=[(-15,-20),(-8,-20),(-6,-10),(6,-10),(8,-20),(15,-20),(17,-4),(22,0),(22,30),(-22,30),(-22,0),(-17,-4)]
+def badge_(c,x,y,s,kind):
+    """Where the yarn comes from: a tiny T-shirt or a tiny vest."""
+    m=mask_poly(smooth([(x+a*s,y+b*s) for a,b in (TSH if kind=="cotton" else VES)],2)); X=(XX-x)/s; Y=(YY-y)/s; c.put(mask_dil3(m),K)
+    if kind=="cotton": c.put(m,flat(.95-(X+24)/80,[3,13,CRM,CRM],.3))
+    else: c.put(m,flat(.9-(X+24)/60,[1,4,3,3,13],.3)); r_=(Y-3)%7; c.put(m&(Y>2)&(r_<1.2),K); c.put(m&(Y>2)&(r_>1.2)&(r_<2.4),13)
+    c.put(edge(m),K)
+def panels(c):
+    l=XX<135; n=noise(XX*.9+500,YY*.9+500,46,5); c.a=np.where(l,flat(.62+(n-.5)*.22-np.abs(XX-67)/260,[K,1,1,4],.5),flat(.62+(n-.5)*.22-np.abs(XX-202)/260,[K,2,2,2],.5)).astype(np.uint8); c._im(); c.d.rectangle((132,0,137,480),fill=K); c.d.rectangle((134,0,135,480),fill=CRM)
+def yarn(c,pts,w,kind,fray=False):
+    """A twisted yarn through screen points."""
+    d=c.d; d.line(pts,fill=K,width=round(w+3),joint="curve"); d.line(pts,fill=13 if kind=="cotton" else GLD,width=round(w),joint="curve"); q=np.array(pts,float); L_=np.r_[0,np.cumsum(np.hypot(*np.diff(q,axis=0).T))]
+    for s in np.arange(2,L_[-1]-1,5): x,y=np.interp(s,L_,q[:,0]),np.interp(s,L_,q[:,1]); d.line((x-w/2,y+2,x+w/2-1,y-2),fill=CRM if kind=="cotton" else LG,width=1); d.line((x-w/2,y+4,x+w/2-1,y),fill=3 if kind=="cotton" else 11,width=1)
+    if kind=="cotton": [d.line((np.interp(s,L_,q[:,0])+k*(w/2),np.interp(s,L_,q[:,1]),np.interp(s,L_,q[:,0])+k*(w/2+4),np.interp(s,L_,q[:,1])-3),fill=13) for s in np.arange(7,L_[-1],17) for k in (-1,1)]
+PL=[16.,16.5,17.,17.25,17.5,17.75,18.,18.25]; SNP=16.78
+def plate(c,x,y,w=92,h=15):
+    d=c.d; d.rounded_rectangle((x-w/2-1,y-h-1,x+w/2+1,y+1),4,fill=K); d.rounded_rectangle((x-w/2,y-h,x+w/2,y),3,fill=3); d.rectangle((x-w/2+3,y-h+2,x+w/2-3,y-h+3),fill=13); d.rectangle((x-w/2+2,y-3,x+w/2-2,y-1),fill=4); d.rectangle((x-w/2+6,y-h+6,x-w/2+10,y-h+9),fill=CRM)
+def hang(T):
+    """Same yarn, same weights."""
+    c=C(); panels(c)
+    for side,x in (("cotton",67),("aramid",202)):
+        n=sum(T>=p+.14 for p in PL[:2 if side=="cotton" else 8]); last=max([p+.14 for p in PL if T>=p+.14],default=0); q=T-last; jig=(3.2 if side=="cotton" else 1.6)*math.exp(-q*7)*math.cos(q*40) if last else 0; st=(0,9,26)[min(n,2)]*(1-math.exp(-q*9)) if side=="cotton" else .25*n; top=88; base=372+st+jig; w=7.
+        if side=="cotton" and n==2: w=7-3*min(1,(T-16.64)/.14)
+        y_rod=base-132; drop_=0
+        if side=="cotton" and T>=SNP:
+            q=T-SNP; drop_=420*q*q+30*q; e=170-34*(1-math.exp(-q*9)*math.cos(q*26)); wv=9*math.exp(-q*3)*math.sin(q*18); pts=[(x+wv*u*u,top+(e-top)*u) for u in np.linspace(0,1,8)]; yarn(c,pts,6,"cotton")
+            for j in range(6): a=.5+j*.43; c.d.line((pts[-1][0],e-2,pts[-1][0]+11*math.cos(a),e-2+11*math.sin(a)),fill=CRM if j%2 else 13)
+            y1=y_rod+drop_
+            if y1<470: yarn(c,[(x,y1-62),(x+2,y1)],5,"cotton"); [c.d.line((x,y1-62,x+9*math.cos(-.5-j*.5),y1-62+9*math.sin(-.5-j*.5)),fill=CRM) for j in range(5)]
+            if q<.25: [c.d.line((x+(8+q*90)*math.cos(a),180+(8+q*90)*math.sin(a),x+(16+q*120)*math.cos(a),180+(16+q*120)*math.sin(a)),fill=CRM,width=2) for a in np.arange(.2,6.3,.9)]
+        else: yarn(c,[(x,top),(x+.4*jig,(top+y_rod)/2),(x,y_rod)],w,side)
+        d=c.d; B=base+drop_
+        if B<560:
+            d.line((x,y_rod+drop_,x,B),fill=K,width=7); d.line((x,y_rod+drop_,x,B),fill=13,width=3); d.ellipse((x-6,y_rod+drop_-5,x+6,y_rod+drop_+7),outline=K,width=5); d.ellipse((x-5,y_rod+drop_-4,x+5,y_rod+drop_+6),outline=13,width=2); d.rounded_rectangle((x-32,B,x+32,B+8),3,fill=4,outline=K)
+            for k in range(n): plate(c,x,B-k*16.2)
+        for k,p in enumerate(PL[:2 if side=="cotton" else 8]):
+            if p-.16<=T<p+.14: u=(T-p+.16)/.3; y=-10+(372+st-k*16.2+10)*u*u; plate(c,x,y)
+        if side=="aramid" and last and q<.14: [d.line((x+s*(50+q*80),base-n*16,x+s*(60+q*120),base-n*16-4),fill=LG,width=2) for s in (-1,1)]
+        badge_(c,x,62,1.25,side)
+    return c
+def micro(T):
+    """Inside the two yarns. Cotton: short curly fibres, nothing ties them. Aramid: straight chains of rings, bonded to their neighbours."""
+    c=C(); panels(c); d=c.d; pull=max(0,T-20.); g=46*ease(pull/1.1)+10*max(0,pull-1.1); rn=random.Random(5)
+    for k in range(46):
+        y0=rn.uniform(-30,510); L_=rn.uniform(70,125); x0=rn.uniform(14,120); am=rn.uniform(5,12); f_=rn.uniform(.05,.09); p_=rn.uniform(0,6); tilt=rn.uniform(-.22,.22); mid=y0<240; sh=(-g if mid else g)*(.55+.9*rn.random()); cc=(CRM,13,CRM,3)[k%4]
+        am*=(1-.45*min(1,pull)); l=[(x0+tilt*u+am*math.sin(u*f_+p_),y0-L_/2+sh+u) for u in np.linspace(0,L_,16)]; w=5 if k%4!=3 else 4; d.line(l,fill=K,width=w+3,joint="curve"); d.line(l,fill=cc,width=w,joint="curve"); d.line([(a-1,b) for a,b in l],fill=CRM if cc!=CRM else 13,width=1)
+    a=c.arr(); a[:,135:]=np.where(a[:,135:]==a[:,135:],C_R[:,135:],0); c.a=a; c._im(); d=c.d
+    ten=ease(pull/.25); jx=lambda y:.0; beat=[20.,20.5,21.,21.5]
+    def glow(y): return max([math.exp(-((abs(y-240)-(T-b)*900)/46)**2) for b in beat if T>=b],default=0)
+    xs=[151+k*25.5 for k in range(5)]; off=.8*ten*math.sin(T*60)*math.exp(-pull*2)
+    for k in range(4):                                                                     # cross-bonds first, behind the chains
+        for j in range(-1,20):
+            y=j*26+(13 if k%2 else 0)+6; h=glow(y); tw=.5+.5*math.sin(T*6+j*1.7+k); n_=3
+            for m in range(n_): X=xs[k]+6.5+m*4.6; d.rectangle((X,y-1,X+2.4,y+(1 if h<.35 else 2)),fill=CRM if h>.35 else RED if tw>.35 else 7)
+    for k,x in enumerate(xs):
+        x+=off; d.line((x,-5,x,485),fill=K,width=7); d.line((x,-5,x,485),fill=11,width=3)
+        for j in range(-1,20):
+            y=j*26+(13 if k%2 else 0)-7; h=glow(y); cc=CRM if h>.45 else LG if h>.15 or ten>.5 else GLD; R_=10; p=[(x+R_*math.sin(a_),y+R_*math.cos(a_)) for a_ in np.arange(0,6.2,1.0472)]; d.polygon(p,fill=K); R_=8.4; p=[(x+R_*.92*math.sin(a_),y+R_*math.cos(a_)) for a_ in np.arange(0,6.2,1.0472)]; d.polygon(p,fill=cc); d.ellipse((x-3.6,y-3.6,x+3.6,y+3.6),fill=11); y+=13; d.ellipse((x-3.4,y-3.4,x+3.4,y+3.4),fill=K); d.ellipse((x-2.3,y-2.3,x+2.3,y+2.3),fill=CRM if h>.3 else LG)
+    d.rectangle((132,0,137,480),fill=K); d.rectangle((134,0,135,480),fill=CRM)
+    for side,x in (("cotton",34),("aramid",240)):
+        m=np.hypot(XX-x,YY-42)<29; c.put(mask_dil3(m),CRM); c.put(m,1 if side=="cotton" else 2); badge_(c,x,38,.68,side)
+    return c
+def _cr(): c=C(); panels(c); return c.arr()
+C_R=_cr()
+def zoomhalf(c,k):
+    """Push into each yarn separately, keeping the two halves side by side."""
+    a=c.arr(); o=a.copy()
+    for x0,xc in ((0,67),(135,202)):
+        xs=((np.arange(135)+x0-xc)/k+xc).round().astype(int).clip(x0,x0+134); ys=((np.arange(H)-150)/k+150).round().astype(int).clip(0,H-1); o[:,x0:x0+135]=a[ys][:,xs]
+    c.a=o; c._im(); return c
+def stack18(t):
+    """Eighteen sheets of T-shirt: the bullet does not even slow down."""
+    v=E_(t,*track(t,VCAM)); air(v); c=v.c; n=(t-14)*190 if t>14 else vnose(t); Yr=(ROW-240)/v.z+v.cy; ay=np.abs(Yr); bullet(v,n,0); wake(v,n,0,1.,.6)
+    for i in range(N_):
+        x=i*SPC; tb=14+(x+5)/190; 
+        if t<tb: k=max(0,n-x); p=x+k*np.exp(-np.maximum(0,ay-6)/7); gap=np.zeros(H,bool)
+        else: q=t-tb; p=x+(6*math.exp(-q*5)*math.cos(q*22)+1.5)*np.exp(-np.maximum(0,ay-14)/7); gap=ay<14.5
+        cloth(v,p,gap,i,0*ay,"cotton")
+        if t>=tb: [v.line([(x+1,s*14.5),(x+5+2*j,s*(12-2*j))],.9,CRM,None) for s in (-1,1) for j in range(2)]
+    if n>N_*SPC:
+        for j in range(16): a=-1.1+((j*.618)%1)*2.2; q=t-14-(N_*SPC)/190; r_=(1-math.exp(-q*2.4))*(30+70*((j*.37)%1)); v.line([(158+r_*math.cos(a),r_*math.sin(a)),(161+r_*math.cos(a),r_*math.sin(a)+3)],1.2,CRM if j%2 else 13,None)
+    return c
+def duel(T):
+    t=T-8; lo=vest(t).arr(); y0=int(round(240*(1-ease((T-23.75)/.5))))
+    if y0<=0: c=C(); c.a=lo; c._im(); return c
+    up=stack18(t).arr(); o=np.zeros_like(lo); s0=(480-y0)//2; o[y0:]=lo[240-s0:240-s0+480-y0]; o[:y0]=up[240-y0+120:240+120] if y0==240 else up[360-y0:360]; o[max(0,y0-3):y0+3]=K; o[max(0,y0-1):y0+1]=CRM; c=C(); c.a=o; c._im()
+    for side,y in (("cotton",y0-206),("aramid",y0+34)):
+        if y0>200: m=np.hypot(XX-30,YY-y)<25; c.put(mask_dil3(m),CRM); c.put(m,1 if side=="cotton" else 2); badge_(c,30,y-3,.6,side)
+    return c
+def rewound(c,T):
+    a=c.arr(); g=int(T*24); rn=np.random.default_rng(g); rows=np.arange(H); sh=np.zeros(H,int)
+    for k in range(3): y=int((g*37+k*170)%H); sh[y:y+22]=rn.integers(-16,17); 
+    o=a[rows[:,None],(np.arange(W)[None]+sh[:,None])%W]; o[(rows+g*3)%6==0]=np.array([K,K,1,4,1,1,2,6,7,13,11,12,K,3,GLD,2],np.uint8)[o[(rows+g*3)%6==0]]
+    for k in range(3): y=int((g*37+k*170)%H); o[y:y+2]=CRM
+    c.a=o; c._im(); d=c.d; x=135; y=60
+    for k in (0,1): d.polygon([(x+k*26-26,y),(x+k*26,y-17),(x+k*26,y+17)],fill=CRM,outline=K)
+    return c
+def draw(i,T):
+    if T<2.5: c=bare(T)
+    elif T<5: c=cotton(T+3)
+    elif T<7.25: c=bare(T)
+    elif T<8.25: c=rewound(bare(rewind(T)),T)
+    elif T<12.5: c=outside(T-1)
+    elif T<15.5:
+        u=max(0,(T-14.95)/.55); c=vest(min(T-1,13.72),None if u<=0 else [72+(63-72)*min(1,u*2),0,1.05*(9/1.05)**(ease(u)**1.2)])
+    elif T<19: c=hang(T); c=zoomhalf(c,1+9*ease((T-18.55)/.45)**2) if T>18.55 else c
+    elif T<21.5: c=micro(T)
+    elif T<24.3: c=duel(T)
+    elif T<32: c=vest(T-8)
+    else: c=outside(T-8)
     im=Image.fromarray(np.array(c.im)); im.putpalette(PALN); return im
